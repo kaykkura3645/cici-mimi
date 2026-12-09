@@ -414,8 +414,11 @@ h2{font-family:var(--px);font-weight:400;font-size:28px;line-height:1.1;margin:0
 <style>
 /* 宠物页：整屏都是房间，上面的问候语和小草莓小可可收起来 */
 body.pets-on .main>.top,body.pets-on .yard{display:none}
-#v-pets{position:fixed;left:210px;top:0;right:0;bottom:0;z-index:5;padding:0}
-#v-pets .pr-root{position:absolute;inset:0}
+/* 宠物页：房间从状态栏下面开始画（状态栏那一条由 pets.js 刷成房间顶上的颜色）；页面不滚动，底下垫成菜单栏的深色，iOS 偶尔在菜单栏下面留的空隙就看不出来 */
+html:has(body.pets-on),body.pets-on{background:var(--ink);overflow:hidden}
+body.pets-on .wall{display:none}
+#v-pets{position:fixed;left:210px;top:0;right:0;bottom:0;z-index:5;padding:0;background:#f8e2cc}
+#v-pets .pr-root{position:absolute;inset:env(safe-area-inset-top,0px) 0 0 0;background:transparent}
 @media(max-width:760px){#v-pets{left:0;bottom:calc(74px + env(safe-area-inset-bottom,0px))}}
 </style>
 <section class="view" id="v-pets" aria-label="宠物：小猫和小狗的家" hidden><div class="pr-root" id="petRoot"></div></section>
