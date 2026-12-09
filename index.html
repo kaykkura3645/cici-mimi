@@ -215,8 +215,8 @@ h2{font-family:var(--px);font-weight:400;font-size:28px;line-height:1.1;margin:0
 .zap{animation:zap 5s linear infinite;opacity:0}.flash{animation:flash 5s linear infinite;opacity:0;pointer-events:none}
 @media(prefers-reduced-motion:reduce){.zap,.flash{animation:none}}
 .tw{animation:blink 2.4s steps(1) infinite}
-@keyframes starpop{0%,70%,100%{transform:none;opacity:1}80%{transform:scale(.7);opacity:.7}90%{transform:scale(1.15)}}
-.star{animation:starpop 3.3s steps(1) infinite;transform-box:view-box}
+@keyframes starpop{0%,60%,100%{opacity:1}70%{opacity:.25}80%{opacity:1}85%{opacity:.5}90%{opacity:1}}
+.star{animation:starpop 3.3s steps(1) infinite}
 @media(max-width:980px){.hero{grid-template-columns:minmax(0,1fr)}.win{min-height:240px}}
 </style>
 <section class="view" id="v-weather" aria-label="天气">
@@ -566,12 +566,12 @@ function scene(place,h,cond){
   P.forEach((c,i)=>o+=`<rect x="0" y="${i*12}" width="${W}" height="${i===4?H:12}" fill="${c}"/>`);
   if(night&&!cloudy){for(let i=0;i<34;i++){const x=r()*W|0,y=r()*40|0;o+=`<rect class="${i%5?"":"tw"}" style="animation-delay:${(r()*2).toFixed(1)}s" x="${x}" y="${y}" width="1" height="1" fill="#fff6d8"/>`}}
   if(night&&!cloudy){/* a few big, cute five-pointed stars */
-    const STAR=["...#...","...#...","#######",".#####.","..###..",".##.##.",".#...#."];
-    [[64,6,0],[104,22,1.1],[150,4,2.2],[86,34,.6]].forEach(([sx,sy,dl],k)=>{let g="";STAR.forEach((row,yy)=>{for(let xx=0;xx<7;xx++)if(row[xx]==="#")g+=`<rect x="${sx+xx}" y="${sy+yy}" width="1" height="1" fill="${(yy===2&&xx===3)||(yy===3&&xx===3)?"#fffbe6":"#ffe27a"}"/>`});
-      o+=`<g class="star" style="animation-delay:${dl}s;transform-origin:${sx+3.5}px ${sy+3.5}px">${g}</g>`});
+    const STAR=["..#..","..#..","##o##","..#..","..#.."];
+    [[64,6,0],[104,22,1.1],[146,5,2.2],[86,34,.6],[124,12,1.7]].forEach(([sx,sy,dl])=>{let g="";STAR.forEach((row,yy)=>{for(let xx=0;xx<5;xx++){const ch=row[xx];if(ch!==".")g+=`<rect x="${sx+xx}" y="${sy+yy}" width="1" height="1" fill="${ch==="o"?"#ffffff":"#ffe9a8"}"/>`}});
+      o+=`<g class="star" style="animation-delay:${dl}s">${g}</g>`});
   }
-  if(!cloudy||!rainy){const cx=night?30:120,cy=night?16:18,R=7;
-    for(let y=-R;y<=R;y++)for(let x=-R;x<=R;x++){if(x*x+y*y>R*R)continue;if(night&&(x+3)**2+(y-2)**2<R*R*.8)continue;o+=`<rect x="${cx+x}" y="${cy+y}" width="1" height="1" fill="${night?"#fff1c2":"#ffd24a"}"/>`}}
+  if(!cloudy||!rainy){const cx=night?(sh?22:40):120,cy=night?17:18,R=night?10:7;
+    for(let y=-R;y<=R;y++)for(let x=-R;x<=R;x++){if(x*x+y*y>R*R)continue;if(night&&(x-4)**2+(y-3)**2<R*R*.78)continue;o+=`<rect x="${cx+x}" y="${cy+y}" width="1" height="1" fill="${night?"#fff1c2":"#ffd24a"}"/>`}}
   if(cloudy){[[8,12,30],[50,8,40],[100,18,34],[134,6,26]].forEach(([x,y,w])=>{o+=`<rect x="${x}" y="${y}" width="${w}" height="6" fill="${night?"#3a2f55":thunder?"#9aa0b0":"#e9edf3"}"/><rect x="${x+5}" y="${y-3}" width="${w-12}" height="3" fill="${night?"#4a3d68":thunder?"#aeb3c1":"#f6f8fb"}"/>`})}
   if(thunder){const bolt=(pts,d)=>{let b="";for(let i=0;i<pts.length-1;i++){const[x0,y0]=pts[i],[x1,y1]=pts[i+1],n=Math.max(Math.abs(x1-x0),Math.abs(y1-y0));for(let k=0;k<=n;k++){const x=Math.round(x0+(x1-x0)*k/n),y=Math.round(y0+(y1-y0)*k/n);b+=`<rect x="${x-1}" y="${y}" width="3" height="1" fill="#fff3a0" opacity=".35"/><rect x="${x}" y="${y}" width="1" height="1" fill="#fffbe0"/>`}}return `<g class="zap" style="animation-delay:${d}s">${b}</g>`};
     o+=bolt([[30,14],[25,26],[31,28],[24,44]],0)+bolt([[146,10],[150,20],[145,23],[149,36]],2.6)}
