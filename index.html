@@ -402,11 +402,16 @@ select{font:inherit;font-size:16px;min-height:44px;padding:6px 8px;border:3px so
 
 <style>
 .meter{height:12px;border:3px solid var(--ink);background:var(--bg);margin:14px 0 2px}
-.stabs{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 6px}
-.stab{flex:none;display:flex;align-items:center;gap:6px;min-height:44px;padding:6px 12px;border:3px solid var(--ink);background:var(--bg);cursor:pointer;font-size:16px}
-.stab[aria-pressed=true]{background:var(--ink);color:var(--bg);box-shadow:3px 3px 0 var(--acc)}
-.stab i{width:10px;height:10px;display:block;border:2px solid currentColor}
-.stab b{font-family:var(--px);font-size:12px;font-weight:400;background:var(--acc);color:#fff;padding:3px 4px}
+.stabs{position:relative;margin:2px 0 6px}
+.sdd{width:100%;display:flex;align-items:center;gap:10px;min-height:48px;padding:6px 12px;border:3px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer;font-size:16px;text-align:left}
+.sdd .ar{margin-left:auto;font-size:12px}.sdd[aria-expanded=true] .ar{transform:rotate(180deg)}
+.stabs i{width:10px;height:10px;display:block;border:2px solid currentColor;flex:none}
+.stabs b{font-family:var(--px);font-size:12px;font-weight:400;background:var(--acc);color:#fff;padding:3px 4px;line-height:1}
+.sdl{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:15;background:var(--card);border:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink);max-height:60vh;overflow:auto}
+.sdl[hidden]{display:none}
+.sdl button{width:100%;display:flex;align-items:center;gap:10px;min-height:44px;padding:6px 12px;border:0;border-bottom:2px dotted color-mix(in srgb,var(--ink) 25%,transparent);background:transparent;color:var(--ink);cursor:pointer;font-size:16px;text-align:left}
+.sdl button:last-child{border-bottom:0}.sdl button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.sdl .n{margin-left:auto;font-size:12px;opacity:.7}
 .sfoot{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:4px 12px;font-size:16px;color:var(--mute);margin-top:12px;border-top:3px solid var(--ink);padding-top:4px}
 .meter i{display:block;height:100%;width:0;background:repeating-linear-gradient(90deg,#4f8a5a 0 8px,#6fae75 8px 16px);transition:width .3s steps(6)}
 .lk{border:0;background:none;color:var(--acc);cursor:pointer;font-size:16px;min-height:44px;padding:0 4px;text-decoration:underline}
@@ -440,7 +445,7 @@ select{font:inherit;font-size:16px;min-height:44px;padding:6px 8px;border:3px so
 <section class="view box" id="v-shop" aria-labelledby="hS" hidden>
   <h2 id="hS">本周采购</h2>
   <p class="sub" id="sWeek">本周</p>
-  <div class="stabs" id="sTabs" role="group" aria-label="超市"></div>
+  <div class="stabs" id="sTabs" aria-label="超市"></div>
   <div class="row" style="margin-top:12px"><input type="text" id="sIn" placeholder="要买什么？" maxlength="60" enterkeyhint="done"><button class="btn go" id="sAdd">加</button></div>
   <div id="sQuickBox"></div>
   <div class="meter" aria-hidden="true"><i id="sBar"></i></div>
@@ -816,9 +821,10 @@ const grp=(st,its,title)=>{if(!its.length)return"";const left=its.filter(x=>!isD
 function renderShop(){
   if(!shopReady)return;
   const ws=new Date(wkStart()),we=new Date(ws);we.setDate(ws.getDate()+6);
-  $("sWeek").textContent=`${ws.getMonth()+1}/${ws.getDate()} – ${we.getMonth()+1}/${we.getDate()} · 先点超市再加东西`;
+  $("sWeek").textContent=`${ws.getMonth()+1}/${ws.getDate()} – ${we.getMonth()+1}/${we.getDate()} · 先选超市再加东西`;
   const all=shopItems(),leftIn=k=>all.filter(x=>!isDone(x)&&(k==="all"||x.store===k)).length;
-  $("sTabs").innerHTML=[{k:"all",n:"全部",c:"transparent"}].concat(STORES.filter(x=>x.k!=="any")).map(st=>{const l=leftIn(st.k);return `<button type="button" class="stab" data-f="${st.k}" aria-pressed="${st.k===sTab}">${st.k==="all"?"":`<i style="background:${st.c}"></i>`}${esc(st.n)}${l?`<b>${l}</b>`:""}</button>`}).join("");
+  const sOpts=[{k:"all",n:"全部",c:"#8b7a88"}].concat(STORES.filter(x=>x.k!=="any")),cur=sOpts.find(o=>o.k===sTab)||sOpts[0],cl=leftIn(cur.k);
+  $("sTabs").innerHTML=`<button type="button" class="sdd" id="sDd" aria-haspopup="listbox" aria-expanded="${!!sDdOpen}"><i style="background:${cur.c}"></i>${esc(cur.n)}${cl?`<b>${cl}</b>`:""}<span class="ar">▼</span></button><div class="sdl" id="sDl" ${sDdOpen?"":"hidden"}>${sOpts.map(st=>{const l=leftIn(st.k);return `<button type="button" data-f="${st.k}" aria-pressed="${st.k===sTab}"><i style="background:${st.c}"></i>${esc(st.n)}<span class="n">${l?`还差 ${l} 样`:"—"}</span></button>`}).join("")}</div>`;
   $("sIn").placeholder=sTab==="all"?"要买什么？（不分超市）":`在 ${SN(sTab).n} 要买什么？`;
   const vis=sTab==="all"?all:all.filter(x=>x.store===sTab||x.store==="any");
   const done=vis.filter(isDone).length;
@@ -830,7 +836,7 @@ function renderShop(){
   const qs=sTab==="all"?[]:quickList(sTab),open=new Set(all.filter(x=>!isDone(x)).map(x=>x.name));
   const chipsQ=qs.map(q=>qEdit?`<button type="button" class="chip qx" data-qx="${esc(q)}">× ${esc(q)}</button>`:`<button type="button" class="chip" data-q="${esc(q)}" ${open.has(q)?'aria-pressed="true" disabled':""}>${open.has(q)?"✓ ":"+ "}${esc(q)}</button>`).join("");
   const tail=qEdit?`<button type="button" class="chip qdone" data-qdone="1">完成</button>`:`<button type="button" class="chip qadd" data-qadd="1" aria-label="加一个常买的">＋</button>`;
-  const quick=sTab==="all"?`<p class="wkhint">点上面的超市，会出现那家常买的东西，点一下就加。</p>`:`<div class="lbl qlbl">${qEdit?`整理 ${esc(SN(sTab).n)} 的常买：点 × 删掉，好了点「完成」`:`${esc(SN(sTab).n)} 常买：点一下加进清单，最后的 ＋ 可以添新的${qs.length?' · <button type="button" class="lk" data-qedit="1">整理</button>':""}`}</div><div class="quick" id="qRow">${chipsQ}${tail}</div>`;
+  const quick=sTab==="all"?`<p class="wkhint">在上面选一家超市，会出现那家常买的东西，点一下就加。</p>`:`<div class="lbl qlbl">${qEdit?`整理 ${esc(SN(sTab).n)} 的常买：点 × 删掉，好了点「完成」`:`${esc(SN(sTab).n)} 常买：点一下加进清单，最后的 ＋ 可以添新的${qs.length?' · <button type="button" class="lk" data-qedit="1">整理</button>':""}`}</div><div class="quick" id="qRow">${chipsQ}${tail}</div>`;
   $("sQuickBox").innerHTML=quick;
   $("sList").innerHTML=html?html+`<p class="wkhint">点 ↻ 变成每周必买：买完下周一自动回到清单。</p>`:`<p class="empty">${sTab==="all"?"清单是空的。":`${esc(SN(sTab).n)} 还没有要买的。`}</p>`;
   if(location.hash==="#shop")setScene("shop");
@@ -838,7 +844,11 @@ function renderShop(){
 function doAdd(){const v=$("sIn").value;if(addOne(v,sTab==="all"?"any":sTab,false)){$("sIn").value="";$("sMsg").textContent=""}else if(v.trim())$("sMsg").textContent="清单里已经有这个了。";$("sIn").focus()}
 $("sAdd").addEventListener("click",doAdd);
 $("sIn").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.isComposing){e.preventDefault();doAdd()}});
-$("sTabs").addEventListener("click",e=>{const b=e.target.closest("[data-f]");if(!b)return;sTab=b.dataset.f;try{localStorage.setItem("hub.shoptab",sTab)}catch(x){}$("sMsg").textContent="";renderShop()});
+var sDdOpen=false;
+$("sTabs").addEventListener("click",e=>{e.stopPropagation();if(e.target.closest("#sDd")){sDdOpen=!sDdOpen;renderShop();return}
+  const b=e.target.closest("[data-f]");if(!b)return;sTab=b.dataset.f;sDdOpen=false;try{localStorage.setItem("hub.shoptab",sTab)}catch(x){}$("sMsg").textContent="";renderShop()});
+document.addEventListener("click",e=>{if(sDdOpen&&!e.target.closest("#sTabs")){sDdOpen=false;renderShop()}});
+document.addEventListener("keydown",e=>{if(sDdOpen&&e.key==="Escape"){sDdOpen=false;renderShop()}});
 let qEdit=false;
 function quickCfg(st){return mine.find(x=>x.id==="qk-"+st)||{id:"qk-"+st,kind:"quickcfg",store:st,add:[],rm:[]}}
 function quickList(st){const c=quickCfg(st),rm=new Set(c.rm||[]);const base=(QUICKS[st]||[]).filter(q=>!rm.has(q));(c.add||[]).forEach(q=>{if(!base.includes(q))base.push(q)});return base}
@@ -981,8 +991,8 @@ function rerenderLists(){renderShop();renderTodo()}
 function startInline(b){const id=b.dataset.e,x=mine.find(i=>i.id===id);if(!x)return;
   const w=document.createElement("span");w.className="ined";
   const inp=document.createElement("input");inp.type="text";inp.maxLength=80;inp.value=x.name||"";inp.setAttribute("aria-label","改名字");
-  const more=document.createElement("button");more.type="button";more.className="more";more.textContent=x.kind==="shop"?"换超市…":"改日子…";
-  w.append(inp,more);b.replaceWith(w);inp.focus();try{inp.setSelectionRange(inp.value.length,inp.value.length)}catch(e){}
+  const more=document.createElement("button");more.type="button";more.className="more";more.textContent="改日子…";
+  if(x.kind==="shop")w.append(inp);else w.append(inp,more);b.replaceWith(w);inp.focus();try{inp.setSelectionRange(inp.value.length,inp.value.length)}catch(e){}
   let done=false,goMore=false;
   const commit=()=>{if(done)return;done=true;const v=inp.value.trim().slice(0,80);const cur=mine.find(i=>i.id===id);
     if(cur&&v&&v!==cur.name)put({...cur,name:v});else rerenderLists();if(goMore)openEdit(id)};
