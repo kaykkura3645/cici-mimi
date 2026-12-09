@@ -566,8 +566,8 @@ function scene(place,h,cond){
   P.forEach((c,i)=>o+=`<rect x="0" y="${i*12}" width="${W}" height="${i===4?H:12}" fill="${c}"/>`);
   if(night&&!cloudy){for(let i=0;i<34;i++){const x=r()*W|0,y=r()*40|0;o+=`<rect class="${i%5?"":"tw"}" style="animation-delay:${(r()*2).toFixed(1)}s" x="${x}" y="${y}" width="1" height="1" fill="#fff6d8"/>`}}
   if(night&&!cloudy){/* a few big, cute five-pointed stars */
-    const STAR=["..#..","..#..","##o##","..#..","..#.."];
-    [[64,6,0],[104,22,1.1],[146,5,2.2],[86,34,.6],[124,12,1.7]].forEach(([sx,sy,dl])=>{let g="";STAR.forEach((row,yy)=>{for(let xx=0;xx<5;xx++){const ch=row[xx];if(ch!==".")g+=`<rect x="${sx+xx}" y="${sy+yy}" width="1" height="1" fill="${ch==="o"?"#ffffff":"#ffe9a8"}"/>`}});
+    const STAR=["...#...","...#...","..###..","###o###","..###..","...#...","...#..."];
+    [[64,5,0],[102,21,1.1],[146,4,2.2],[84,33,.6],[124,11,1.7]].forEach(([sx,sy,dl])=>{let g="";STAR.forEach((row,yy)=>{for(let xx=0;xx<7;xx++){const ch=row[xx];if(ch!==".")g+=`<rect x="${sx+xx}" y="${sy+yy}" width="1" height="1" fill="${ch==="o"?"#ffffff":"#ffe9a8"}"/>`}});
       o+=`<g class="star" style="animation-delay:${dl}s">${g}</g>`});
   }
   if(!cloudy||!rainy){const cx=night?(sh?22:40):120,cy=night?17:18,R=night?10:7;
