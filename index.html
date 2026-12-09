@@ -812,7 +812,7 @@ const isDone=x=>!!x.doneAt&&(x.weekly?x.doneAt>=wkStart():true);
 const shopItems=()=>mine.filter(x=>x.kind==="shop"&&!(!x.weekly&&x.doneAt&&Date.now()-x.doneAt>7*864e5));
 function shopLine(){const it=shopItems(),left=it.filter(x=>!isDone(x)).length;return it.length?(left?`还有 ${left} 样没买`:"这周都买齐啦！"):"清单空空的～"}
 function addOne(name,store,weekly){name=String(name||"").trim().slice(0,60);if(!name)return false;
-  if(mine.some(x=>x.kind==="shop"&&x.name===name&&!isDone(x)))return false;
+  if(mine.some(x=>x.kind==="shop"&&x.name===name&&(x.store||"any")===store&&!isDone(x)))return false;
   const t=Date.now()+Math.floor(Math.random()*1000);put({id:"s-"+t,kind:"shop",name,store,weekly:!!weekly,doneAt:null,addedAt:t});return true}
 function addMany(list){let n=0;(list||[]).forEach(x=>{if(addOne(x,"any",false))n++});return n}
 const row=x=>{const d=isDone(x);return `<li class="it ${d?"done":""}"><button type="button" class="ck" data-t="${esc(x.id)}" aria-pressed="${d}" aria-label="${d?"取消":"买到了"} ${esc(x.name)}"><span>${d?"✓":""}</span></button><button type="button" class="nm nmb" data-e="${esc(x.id)}">${esc(x.name)}</button><button type="button" class="wk" data-w="${esc(x.id)}" aria-pressed="${!!x.weekly}" aria-label="每周必买" title="每周必买">↻</button><button type="button" class="x" data-d="${esc(x.id)}">删</button></li>`};
@@ -833,7 +833,7 @@ function renderShop(){
   let html="";
   if(sTab==="all")html=STORES.map(st=>grp(st,all.filter(x=>(x.store||"any")===st.k))).join("");
   else{const st=SN(sTab),mineS=all.filter(x=>x.store===sTab);html=(mineS.length?`<ul class="items">${sortIt(mineS).map(row).join("")}</ul>`:"")+grp(SN("any"),all.filter(x=>x.store==="any"),"哪家都能买的");}
-  const qs=sTab==="all"?[]:quickList(sTab),open=new Set(all.filter(x=>!isDone(x)).map(x=>x.name));
+  const qs=sTab==="all"?[]:quickList(sTab),open=new Set(all.filter(x=>!isDone(x)&&x.store===sTab).map(x=>x.name));
   const chipsQ=qs.map(q=>qEdit?`<button type="button" class="chip qx" data-qx="${esc(q)}">× ${esc(q)}</button>`:`<button type="button" class="chip" data-q="${esc(q)}" ${open.has(q)?'aria-pressed="true" disabled':""}>${open.has(q)?"✓ ":"+ "}${esc(q)}</button>`).join("");
   const tail=qEdit?`<button type="button" class="chip qdone" data-qdone="1">完成</button>`:`<button type="button" class="chip qadd" data-qadd="1" aria-label="加一个常买的">＋</button>`;
   const quick=sTab==="all"?`<p class="wkhint">在上面选一家超市，会出现那家常买的东西，点一下就加。</p>`:`<div class="lbl qlbl">${qEdit?`整理 ${esc(SN(sTab).n)} 的常买：点 × 删掉，好了点「完成」`:`${esc(SN(sTab).n)} 常买：点一下加进清单，最后的 ＋ 可以添新的${qs.length?' · <button type="button" class="lk" data-qedit="1">整理</button>':""}`}</div><div class="quick" id="qRow">${chipsQ}${tail}</div>`;
@@ -841,7 +841,7 @@ function renderShop(){
   $("sList").innerHTML=html?html+`<p class="wkhint">点 ↻ 变成每周必买：买完下周一自动回到清单。</p>`:`<p class="empty">${sTab==="all"?"清单是空的。":`${esc(SN(sTab).n)} 还没有要买的。`}</p>`;
   if(location.hash==="#shop")setScene("shop");
 }
-function doAdd(){const v=$("sIn").value;if(addOne(v,sTab==="all"?"any":sTab,false)){$("sIn").value="";$("sMsg").textContent=""}else if(v.trim())$("sMsg").textContent="清单里已经有这个了。";$("sIn").focus()}
+function doAdd(){const v=$("sIn").value;if(addOne(v,sTab==="all"?"any":sTab,false)){$("sIn").value="";$("sMsg").textContent=""}else if(v.trim())$("sMsg").textContent="这家的清单里已经有这个了。";$("sIn").focus()}
 $("sAdd").addEventListener("click",doAdd);
 $("sIn").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.isComposing){e.preventDefault();doAdd()}});
 var sDdOpen=false;
