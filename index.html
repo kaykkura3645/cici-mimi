@@ -87,14 +87,29 @@ h2{font-family:var(--px);font-weight:400;font-size:28px;line-height:1.1;margin:0
 </div>
 <div class="mdl" id="setDlg" hidden role="dialog" aria-modal="true" aria-labelledby="setT">
   <div class="box mbox">
-    <h2 id="setT">设置</h2>
-    <p class="sub" id="setWho" style="margin:0"></p>
-    <h3 style="margin:14px 0 0;font-weight:400;font-size:20px">菜单顺序</h3>
-    <p class="sub" style="margin:2px 0 0">手机上前 4 个放在底部，后面的在「更多」里。这个顺序只在这台设备上生效。</p>
-    <ul class="navord" id="navOrd"></ul>
-    <label>导入旧数据（从 claude.ai 旧版「导出全部数据」复制来的内容）<textarea id="impText" placeholder="粘贴到这里"></textarea></label>
-    <div class="mrow"><button type="button" class="btn" id="impBtn">导入</button><span class="sp"></span><button type="button" class="btn" id="outBtn">退出登录</button><button type="button" class="btn go" id="setClose">关闭</button></div>
-    <p class="lmsg" id="setMsg"></p>
+    <section class="setpg" data-pg="main">
+      <h2 id="setT">设置</h2>
+      <p class="sub" id="setWho" style="margin:0"></p>
+      <ul class="setlist">
+        <li><button type="button" data-go="nav"><b>1</b><span>菜单顺序<em>哪 4 个放在底部，其余放进「更多」</em></span><i aria-hidden="true">›</i></button></li>
+        <li><button type="button" data-go="imp"><b>2</b><span>导入旧数据<em>从 claude.ai 旧版导出的内容</em></span><i aria-hidden="true">›</i></button></li>
+      </ul>
+      <div class="mrow"><button type="button" class="btn" id="outBtn">退出登录</button><span class="sp"></span><button type="button" class="btn go" data-close>关闭</button></div>
+    </section>
+    <section class="setpg" data-pg="nav" hidden>
+      <div class="setbar"><button type="button" class="setback" data-go="main">‹ 设置</button></div>
+      <h2>菜单顺序</h2>
+      <p class="sub" style="margin:0">手机上前 4 个放在底部，后面的在「更多」里。这个顺序只在这台设备上生效。</p>
+      <ul class="navord" id="navOrd"></ul>
+      <div class="mrow"><span class="sp"></span><button type="button" class="btn go" data-close>好了</button></div>
+    </section>
+    <section class="setpg" data-pg="imp" hidden>
+      <div class="setbar"><button type="button" class="setback" data-go="main">‹ 设置</button></div>
+      <h2>导入旧数据</h2>
+      <label>把 claude.ai 旧版「导出全部数据」复制来的那一整段粘贴到这里<textarea id="impText" placeholder="粘贴到这里"></textarea></label>
+      <div class="mrow"><button type="button" class="btn go" id="impBtn">导入</button><span class="sp"></span><button type="button" class="btn" data-close>关闭</button></div>
+      <p class="lmsg" id="setMsg"></p>
+    </section>
   </div>
 </div>
 <style>
@@ -144,6 +159,17 @@ h2{font-family:var(--px);font-weight:400;font-size:28px;line-height:1.1;margin:0
 .moresheet a,.moresheet button{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:6px 12px;border:0;border-top:2px dotted color-mix(in srgb,var(--ink) 25%,transparent);background:none;color:var(--ink);text-decoration:none;font-family:var(--px);font-size:16px;cursor:pointer;text-align:left}
 .moresheet>:first-child{border-top:0}.moresheet [aria-current=page]{background:var(--ink);color:var(--bg)}
 .moresheet svg{width:20px;height:20px;flex:none}
+.setpg{display:flex;flex-direction:column;gap:12px}.setpg[hidden]{display:none}
+.setlist{list-style:none;margin:4px 0 0;padding:0;border:3px solid var(--ink)}
+.setlist li+li{border-top:2px dotted color-mix(in srgb,var(--ink) 25%,transparent)}
+.setlist button{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:8px 12px;border:0;background:var(--bg);color:var(--ink);font:inherit;font-size:16px;text-align:left;cursor:pointer}
+.setlist button:hover{background:color-mix(in srgb,var(--acc) 12%,var(--bg))}
+.setlist b{flex:none;width:28px;height:28px;display:grid;place-items:center;background:var(--ink);color:var(--bg);font-weight:400;font-size:16px}
+.setlist span{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}
+.setlist em{font-style:normal;font-size:12px;color:var(--mute)}
+.setlist i{font-style:normal;font-size:20px;color:var(--mute)}
+.setbar{display:flex;margin:-4px 0 -6px}
+.setback{border:0;background:none;padding:6px 0;min-height:40px;font:inherit;font-size:16px;color:var(--acc);cursor:pointer}
 .navord{list-style:none;margin:8px 0 14px;padding:0;border:3px solid var(--ink)}
 .navord li{display:flex;align-items:center;gap:10px;padding:4px 8px;min-height:44px;border-top:2px dotted color-mix(in srgb,var(--ink) 25%,transparent)}
 .navord li:first-child{border-top:0}.navord li.cut{border-top:3px solid var(--acc)}
@@ -778,7 +804,7 @@ const lvHour=()=>+new Intl.DateTimeFormat("en-US",{hour:"numeric",hourCycle:"h23
 function petEnv(){const h=lvHour();const period=h>=5&&h<8?"dawn":h>=8&&h<12?"morning":h>=12&&h<17?"afternoon":h>=17&&h<19?"dusk":"night";
   let c="";try{const pl=getPlace("lv");const d=pl&&pl.days&&pl.days.find(x=>x.date===tzDay(new Date(),pl.tz));c=d?String(d.c):""}catch(e){}
   const weather=/雷/.test(c)?"storm":/雪/.test(c)?"snow":/雨/.test(c)?"rain":/阴|云|雾/.test(c)?"cloudy":"sunny";
-  return{period,weather,sleepy:h<6}}
+  return{period,weather,sleepy:h<8}}
 let PETS=null;
 function renderPets(){if(location.hash!=="#pets")return;
   if(!PETS&&window.mountPets){PETS=window.mountPets($("petRoot"),{
@@ -1094,10 +1120,12 @@ addEventListener("hashchange",applyNav);
 function renderNavOrd(){
   $("navOrd").innerHTML=navOrder.map((v,i)=>`<li class="${i===4?"cut":""}">${navIcon(v)}<span>${NAV_NAME[v]}${i===4?' <em>↓ 下面在「更多」里</em>':""}</span><button type="button" data-up="${i}" ${i===0?"disabled":""} aria-label="往上">↑</button><button type="button" data-dn="${i}" ${i===navOrder.length-1?"disabled":""} aria-label="往下">↓</button></li>`).join("")}
 $("navOrd").addEventListener("click",e=>{const u=e.target.closest("[data-up]"),d=e.target.closest("[data-dn]");const i=u?+u.dataset.up:d?+d.dataset.dn:-1;if(i<0)return;const j=u?i-1:i+1;if(j<0||j>=navOrder.length)return;[navOrder[i],navOrder[j]]=[navOrder[j],navOrder[i]];try{localStorage.setItem("hub.navorder",JSON.stringify(navOrder))}catch(x){}renderNavOrd();applyNav()});
-async function openSettings(){closeMore();renderNavOrd();$("setMsg").textContent="";$("setDlg").hidden=false;try{const be=await window.FBReady;$("setWho").textContent="登录中："+be.email}catch(e){}}
+function setPage(p){document.querySelectorAll("#setDlg .setpg").forEach(x=>x.hidden=x.dataset.pg!==p);if(p==="nav")renderNavOrd();if(p==="imp")$("setMsg").textContent="";}
+async function openSettings(){closeMore();setPage("main");$("setDlg").hidden=false;try{const be=await window.FBReady;$("setWho").textContent="登录中："+be.email}catch(e){}}
+$("setDlg").addEventListener("click",e=>{const g=e.target.closest("[data-go]");if(g){setPage(g.dataset.go);return}if(e.target.closest("[data-close]")||e.target===$("setDlg"))$("setDlg").hidden=true});
 $("navSet").addEventListener("click",openSettings);
 applyNav();
-$("setClose").addEventListener("click",()=>{$("setDlg").hidden=true});
+
 $("setDlg").addEventListener("click",e=>{if(e.target===$("setDlg"))$("setDlg").hidden=true});
 $("outBtn").addEventListener("click",async()=>{const be=await window.FBReady;await be.signOut();location.reload()});
 $("impBtn").addEventListener("click",async()=>{

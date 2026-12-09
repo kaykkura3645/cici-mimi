@@ -1,4 +1,4 @@
-/* 宠物页：小猫和小狗的家。猫狗的画法和动作原样搬自 Cici 的桌面宠物（Documents/桌面宠物/src/renderer），房间按整屏重新排布。 */
+/* 宠物页：小猫小狗的家（移植自桌面宠物，像素画用 Scale3x 放大） */
 (function(){
 // ---- ported from 桌面宠物/src/renderer/sprite.js ----
 // 像素小橘猫：全部用代码逐格绘制，没有外部图片。
@@ -183,6 +183,10 @@ function makeSprite(ctx) {
       if (!back) {
         draw(10, 5, 1, C.pink);
         draw(10, 6, 2, C.pink);
+      } else {
+        // 背面：耳背深一点，耳朵和后脑勺分得开
+        draw(10, 4, 1, C.dark);
+        draw(10, 5, 2, C.dark);
       }
     }
   }
@@ -241,6 +245,16 @@ function makeSprite(ctx) {
       rect(11 + dx, y, 2, 3, C.eye);
       px(11 + dx, y, C.white);
       px(19, y, C.eye); px(20, y + 1, C.eye); px(19, y + 2, C.eye);
+    } else if (kind === 'heart') {
+      // 爱心眼
+      for (const x of [9, 18]) glyph(x, y - 1, ['.#.#.', '#####', '#####', '.###.', '..#..'], C.heart);
+      for (const x of [9, 18]) px(x + 1, y, '#ffd0dc');
+    } else if (kind === 'meh') {
+      // 嫌弃：眼皮压低成一条线，眼珠斜着看
+      for (const x of [10, 18]) { rect(x, y, 4, 1, C.out); rect(x, y + 1, 4, 2, C.white); rect(x, y + 1, 2, 2, C.eye); }
+    } else if (kind === 'up') {
+      // 抬头想事情：眼珠往上看
+      for (const x of [11, 19]) { rect(x, y - 1, 2, 3, C.eye); px(x + 1, y - 1, C.white); }
     } else if (kind === 'down') {
       // 低头看键盘
       for (const x of [11, 19]) rect(x, y + 1, 2, 2, C.eye);
@@ -371,6 +385,9 @@ function makeSprite(ctx) {
       glyph(1, 11 - o2, ['..##', '##..'], C.dark);
     } else if (kind === 'angry') {
       glyph(21, 2 + (tick % 4 < 2 ? 0 : 1), ['.#.#.', '##.##', '.....', '##.##', '.#.#.'], C.anger);
+    } else if (kind === 'gloom') {
+      // 嫌弃：额头上三道蓝线
+      for (const x of [12, 15, 18]) rect(x, 7, 1, 3, '#7da2d8');
     } else if (kind === 'hum') {
       const t = tick % 16;
       glyph(25 + Math.floor(t / 6), 6 - Math.floor(t / 3), ['..##', '..#.', '..#.', '###.', '##..'], C.note);
@@ -687,11 +704,19 @@ function makeDog(ctx) {
     silhouette([
       ...gsdTail(0, true),
       [12, 24, 17, 6, G.tan],
-      [29, 28, 13, 3, G.tan, false],          // 往前伸的前腿
+      [26, 25, 6, 5, G.tan],                   // 胸口和手肘
+      [33, 27, 6, 2, G.shade],                 // 远侧前臂（细，被近侧挡住一半）
+      [31, 28, 7, 2, G.tan],                   // 近侧前臂（细）
       ...gsdHeadParts(hy, 23, 25),
     ]);
     rect(13, 24, 12, 2, G.saddle);
-    rect(39, 30, 3, 1, G.light);
+    // 手肘的圆弧和前臂下沿的影子，看得出是腿不是一块板
+    px(27, 29, G.shade); px(28, 29, G.shade); rect(29, 29, 2, 1, G.shade);
+    px(31, 28, G.shade);
+    // 两只前爪：圆圆的浅色爪子 + 趾缝；远侧那只在后上方露出一点
+    rrect(39, 25, 5, 3, G.out); rect(40, 26, 3, 1, G.light); px(41, 26, G.tan);
+    rrect(36, 27, 7, 4, G.out); rrect(37, 28, 5, 2, G.light);
+    px(39, 29, G.tan); px(41, 29, G.tan);
     gsdFace(o, hy);
     gsdEar(o.earDroop ? 31 : 32, ey, false, eh);
   }
@@ -833,11 +858,19 @@ function makeDog(ctx) {
       rect(ex - 1, ey + 1, 3, 1, D.nose);
     } else if (e === 'happy') {
       px(ex - 1, ey + 1, D.nose); px(ex, ey, D.nose); px(ex + 1, ey + 1, D.nose);
+    } else if (e === 'heart') {
+      for (const [dx, dy] of [[-1, -1], [1, -1], [-1, 0], [0, 0], [1, 0], [0, 1]]) px(ex + dx, ey + dy, C.heart);
+    } else if (e === 'meh') {
+      rect(ex - 1, ey, 3, 1, G.out); rect(ex - 1, ey + 1, 3, 1, C.white); px(ex + 1, ey + 1, D.nose);
+    } else if (e === 'up') {
+      rect(ex, ey - 1, 2, 2, D.nose); px(ex + 1, ey - 1, C.white);
     } else if (e === 'wide') {
       rect(ex - 1, ey - 1, 3, 3, D.nose);
       px(ex, ey - 1, C.white);
     }
-    if (o.mouth === 'open' || o.mouth === 'pant') {
+    if (o.mouth === 'flat') {
+      rect(mx, my, 3, 1, G.out);
+    } else if (o.mouth === 'open' || o.mouth === 'pant') {
       const h = o.mouth === 'pant' ? 3 : 2;
       rect(mx, my, 4, 1, G.out);
       rect(mx + 1, my + 1, 2, h, D.tongue);
@@ -928,6 +961,7 @@ function makeDog(ctx) {
   };
 }
 
+
 // ---- 小草莓和小可可的家（整屏版 v2）：沿用桌面宠物 room.js 的配色，更细的像素、更少的杂物 ----
 const ROOM = {
   out: '#3b2a20',
@@ -988,6 +1022,7 @@ function layoutFor(W, H) {
     L.sofa = { x: 6, w: 60 };
     L.tree = { x: W - 38, w: 32 };
   }
+  L.lamp = { x: wide ? L.sofa.x + L.sofa.w + 18 : L.sofa.x + L.sofa.w + 8 };
   L.names = { cx: Math.round(W / 2), y: 14 };
   L.treeTop = floorY - 44;
   L.cat = { x: L.tree.x + Math.round(L.tree.w / 2) - 16, y: L.treeTop - 31 };
@@ -1185,6 +1220,53 @@ function makeHome(ctx) {
     for (let j = 0; j < 44; j++) ctx.fillRect(x + 4 + Math.floor(j * 0.8), fy + j, w - 8, 1);
   }
 
+  const lampLit = (env) => (env.period === 'dusk' || env.period === 'evening' || env.period === 'night') && !env.sleepy;
+  // 灯光：画在夜色之后，才有暖暖的一圈
+  function lampGlow(L, env) {
+    if (!lampLit(env)) return;
+    const cx = L.lamp.x, top = L.floorY - 50;
+    for (const [r, a] of [[30, 0.06], [21, 0.07], [13, 0.09]]) {
+      ctx.fillStyle = `rgba(255,206,120,${a})`;
+      for (let y = -r; y <= r; y++) { const half = Math.round(r * Math.sqrt(1 - (y / r) ** 2)); ctx.fillRect(cx - half, top + 5 + y, half * 2, 1); }
+    }
+    ctx.fillStyle = 'rgba(255,214,140,0.08)';
+    for (let j = 0; j < 52; j++) { const hw = 6 + Math.floor(j * 0.45); ctx.fillRect(cx - hw, top + 9 + j, hw * 2 + 1, 1); }
+  }
+  // 落地灯：傍晚和晚上亮着（睡觉时关掉）
+  function lamp(L, env) {
+    const cx = L.lamp.x, fy = L.floorY, top = fy - 50;
+    const lit = lampLit(env);
+    ctx.fillStyle = ROOM.shadow; ctx.fillRect(cx - 5, fy + 4, 11, 2);
+    // 灯杆 + 底座
+    rect(cx - 1, top + 9, 3, fy + 3 - top - 9, ROOM.out); rect(cx, top + 9, 1, fy + 3 - top - 9, ROOM.rodEnd);
+    rect(cx - 4, fy + 2, 9, 3, ROOM.out); rect(cx - 3, fy + 2, 7, 2, ROOM.wood); rect(cx - 3, fy + 2, 7, 1, ROOM.woodHi);
+    // 灯罩：上窄下宽的梯形，带褶
+    for (let i = 0; i < 9; i++) {
+      const hw = 4 + Math.floor(i * 0.6);
+      rect(cx - hw - 1, top + i, hw * 2 + 3, 1, ROOM.out);
+    }
+    for (let i = 0; i < 8; i++) {
+      const hw = 4 + Math.floor(i * 0.6);
+      rect(cx - hw, top + i, hw * 2 + 1, 1, lit ? '#fff4d2' : '#f6e3c4');
+      for (let fx = cx - hw + 2; fx < cx + hw; fx += 3) px(fx, top + i, lit ? '#ffe7a8' : '#e9cfa8');
+    }
+    rect(cx - 8, top + 8, 17, 1, lit ? '#ffd27a' : '#d9b688');
+    if (lit) rect(cx - 3, top + 9, 7, 1, '#fff7c8');
+  }
+
+  // 阳光里飘的小灰尘
+  function motes(L, tick, env) {
+    if (env.weather !== 'sunny' || env.period === 'night') return;
+    const { x, w } = L.win, fy = L.floorY;
+    for (let i = 0; i < 7; i++) {
+      const t = tick + i * 53;
+      const mx = x + 6 + ((i * 17 + Math.floor(t / 5)) % (w - 10));
+      const my = fy - 30 + ((i * 23 + Math.floor(t / 7)) % 60);
+      ctx.fillStyle = (Math.floor(t / 6) + i) % 4 === 0 ? 'rgba(255,255,235,0.9)' : 'rgba(255,248,210,0.45)';
+      ctx.fillRect(mx + Math.floor((my - fy) * 0.8 > 0 ? (my - fy) * 0.8 : 0), my, 1, 1);
+    }
+  }
+
   function sofa(L) {
     const { x, w } = L.sofa, fy = L.floorY;
     ctx.fillStyle = ROOM.shadow; ctx.fillRect(x - 2, fy + 3, w + 6, 3);
@@ -1293,6 +1375,7 @@ function makeHome(ctx) {
   }
 
   return {
+    glow: lampGlow,
     draw(L, tick, env) {
       walls(L);
       bunting(L, tick);
@@ -1301,20 +1384,28 @@ function makeHome(ctx) {
       board(L);
       windowLight(L, env);
       sofa(L);
+      lamp(L, env);
       catTree(L);
       rug(L);
       dogBed(L);
       toys(L);
       plant(L, tick);
+      motes(L, tick, env);
     },
   };
 }
-// ---- 大脑：沿用桌面宠物 pet.js 的动作，改成手机上「点一下 → 浮窗 → 喂饭 / 摸摸」 ----
+
+// ---- 大脑：沿用桌面宠物 pet.js 的动作，改成手机上「点一下 → 浮窗 → 喂饭 / 摸摸」，再加上两只的互动和对话 ----
 function mountPets(root, api) {
   const canvas = document.createElement('canvas');
   canvas.className = 'pr-canvas';
   root.appendChild(canvas);
-  const ctx = canvas.getContext('2d');
+  const mctx = canvas.getContext('2d');
+  // 先在 1 格 = 1 像素的小画布上画，再用 Scale3x / Scale2x 放大：保留像素感，斜边和圆弧更细
+  const buf = document.createElement('canvas');
+  const ctx = buf.getContext('2d', { willReadFrequently: true });
+  const up = document.createElement('canvas');
+  const uctx = up.getContext('2d');
   const boardEl = document.createElement('div'); boardEl.className = 'pr-board'; root.appendChild(boardEl);
   const popEl = document.createElement('div'); popEl.className = 'pr-pop'; popEl.hidden = true; root.appendChild(popEl);
 
@@ -1325,7 +1416,7 @@ function mountPets(root, api) {
   const FPS = 8;
   const HAPPY_TICKS = 18, EAT_TICKS = 32, FULL_TICKS = 16, PET_TICKS = 28;
   const JUMP = [1, -2, -4, -5, -4, -2, 0, 1, 0];
-  let tick = 0, L = null, k = 4, dpr = 1, offX = 0, offY = 0;
+  let tick = 0, L = null, k = 3, dpr = 1, offX = 0, offY = 0, N = 1;
   const happyStart = { cat: -999, dog: -999 };
   const petStart = { cat: -999, dog: -999 };
   const nextBlink = { cat: Date.now() + 3000, dog: Date.now() + 4200 };
@@ -1333,149 +1424,8 @@ function mountPets(root, api) {
   const dogIdle = { action: 'watch', until: 0, start: 0, phase: null, target: 0, t: 0 };
   const feed = { cat: -999, dog: null };
   const dogS = { x: 0, facing: 1 };
+  const expr = { cat: null, dog: null };        // 说话时临时换的表情：{ eyes, mouth, mark, until }
   let popFor = null;
-
-  // ---------- 小猫侧面（新画的，配色和桌面宠物的小猫一样），用来下地走路、找小狗玩 ----------
-  const CAT_SIDE = {"walk0": ["................offo..offo....", "...............ofdfo..opffo...", "...............ofdffoofppfo...", "................ooofffffoo....", "...oo...........offfddffffo...", "..oddo.........offffdffffffo..", "..oddo.........offfffffffffo..", ".offo.........offffffffwefffo.", ".offo.........offffffffeellfo.", ".offo...oooooooffffffffeelllpo", "..offooofdffdffofffffbbflllllo", "..offofffdffdffoffffffffllloo.", "...offffffffffffofffffffffo...", "...offfffffffffffoofffffoo....", "...offfffffffffffffooooo......", "....offffffffffffffo..........", ".....offlllllllllfffo.........", ".....oddfllllllldoffo.........", ".....oddoffooooddoffo.........", ".....ollollo..ollollo.........", "......oo.oo....oo.oo..........", ".............................."], "walk1": ["................offo..offo....", "...............ofdfo..opffo...", "...............ofdffoofppfo...", "................ooofffffoo....", "..oo............offfddffffo...", ".oddo..........offffdffffffo..", ".oddo..........offfffffffffo..", "offo..........offffffffwefffo.", "offo..........offffffffeellfo.", ".offo...oooooooffffffffeelllpo", ".offo.oofdffdffofffffbbflllllo", "..offofffdffdffoffffffffllloo.", "...offffffffffffofffffffffo...", "...offfffffffffffoofffffoo....", "...offfffffffffffffooooo......", "....offffffffffffffoo.........", "....odfflllllllllfoffo........", "....oddofllllllloooffo........", "....olloooffooddo.ollo........", ".....oo..olloollo..oo.........", "..........oo..oo..............", ".............................."], "walk2": ["................offo..offo....", "...............ofdfo..opffo...", "...............ofdffoofppfo...", "................ooofffffoo....", "...oo...........offfddffffo...", "..oddo.........offffdffffffo..", "..oddo.........offfffffffffo..", ".offo.........offffffffwefffo.", ".offo.........offffffffeellfo.", ".offo...oooooooffffffffeelllpo", "..offooofdffdffofffffbbflllllo", "..offofffdffdffoffffffffllloo.", "...offffffffffffofffffffffo...", "...offfffffffffffoofffffoo....", "...offfffffffffffffooooo......", "....offffffffffffffo..........", ".....offlllllllllfffo.........", ".....oddfllllllldoffo.........", ".....oddoffooooddoffo.........", ".....ollollo..ollollo.........", "......oo.oo....oo.oo..........", ".............................."], "walk3": ["................offo..offo....", "...............ofdfo..opffo...", "...............ofdffoofppfo...", "................ooofffffoo....", "..oo............offfddffffo...", ".oddo..........offffdffffffo..", ".oddo..........offfffffffffo..", "offo..........offffffffwefffo.", "offo..........offffffffeellfo.", ".offo...oooooooffffffffeelllpo", ".offo.oofdffdffofffffbbflllllo", "..offofffdffdffoffffffffllloo.", "...offffffffffffofffffffffo...", "...offfffffffffffoofffffoo....", "...offfffffffffffffooooo......", "....offffffffffffffo..........", ".....offlllllllllffo..........", "......odfllllllldffo..........", "......odlloooooolffo..........", "......ollo......ollo..........", ".......oo........oo...........", ".............................."], "stand": ["................offo..offo....", "...............ofdfo..opffo...", "...............ofdffoofppfo...", "................ooofffffoo....", "...oo...........offfddffffo...", "..oddo.........offffdffffffo..", "..oddo.........offfffffffffo..", ".offo.........offffffffwefffo.", ".offo.........offffffffeellfo.", ".offo...oooooooffffffffeelllpo", "..offooofdffdffofffffbbflllllo", "..offofffdffdffoffffffffllloo.", "...offffffffffffofffffffffo...", "...offfffffffffffoofffffoo....", "...offfffffffffffffooooo......", "....offffffffffffffo..........", ".....offlllllllllfffo.........", ".....oddfllllllldoffo.........", ".....oddoffooooddoffo.........", ".....ollollo..ollollo.........", "......oo.oo....oo.oo..........", ".............................."], "standHappy": ["................offo..offo....", "...............ofdfo..opffo...", "...............ofdffoofppfo...", "................ooofffffoo....", "...oo...........offfddffffo...", "..oddo.........offffdffffffo..", "..oddo.........offfffffffffo..", ".offo.........offffffffeffffo.", ".offo.........offfffffefellfo.", ".offo...ooooooofffffffffllllpo", "..offooofdffdffofffffbbflllllo", "..offofffdffdffoffffffffllloo.", "...offffffffffffofffffffffo...", "...offfffffffffffoofffffoo....", "...offfffffffffffffooooo......", "....offffffffffffffo..........", ".....offlllllllllfffo.........", ".....oddfllllllldoffo.........", ".....oddoffooooddoffo.........", ".....ollollo..ollollo.........", "......oo.oo....oo.oo..........", ".............................."], "standTalk": ["................offo..offo....", "...............ofdfo..opffo...", "...............ofdffoofppfo...", "................ooofffffoo....", "...oo...........offfddffffo...", "..oddo.........offffdffffffo..", "..oddo.........offfffffffffo..", ".offo.........offffffffwefffo.", ".offo.........offffffffeellfo.", ".offo...oooooooffffffffeelllpo", "..offooofdffdffofffffbbflllllo", "..offofffdffdffoffffffffllooo.", "...offffffffffffofffffffffopo.", "...offfffffffffffoofffffoo.o..", "...offfffffffffffffooooo......", "....offffffffffffffo..........", ".....offlllllllllfffo.........", ".....oddfllllllldoffo.........", ".....oddoffooooddoffo.........", ".....ollollo..ollollo.........", "......oo.oo....oo.oo..........", ".............................."], "standClosed": ["................offo..offo....", "...............ofdfo..opffo...", "...............ofdffoofppfo...", "................ooofffffoo....", "...oo...........offfddffffo...", "..oddo.........offffdffffffo..", "..oddo.........offfffffffffo..", ".offo.........offfffffffffffo.", ".offo.........offfffffeeellfo.", ".offo...ooooooofffffffffllllpo", "..offooofdffdffofffffbbflllllo", "..offofffdffdffoffffffffllloo.", "...offffffffffffofffffffffo...", "...offfffffffffffoofffffoo....", "...offfffffffffffffooooo......", "....offffffffffffffo..........", ".....offlllllllllfffo.........", ".....oddfllllllldoffo.........", ".....oddoffooooddoffo.........", ".....ollollo..ollollo.........", "......oo.oo....oo.oo..........", ".............................."], "crouch": ["..............................", ".................o......o.....", "................ofo....ofo....", "................offo..offo....", "...............ofdfo..opffo...", "...............ofdffoofppfo...", "................ooofffffoo....", "................offfddffffo...", "...............offffdffffffo..", "...............offfffffffffo..", "..............offffffffwefffo.", "........oooooooffffffffeellfo.", "ooo...oofdffdfoffffffffeelllpo", "dddooofffdffdffofffffbbflllllo", "oofffffffffffffoffffffffllloo.", "..ooffffffffffffofffffffffo...", "...offfffffffffffoofffffoo....", "....offffffffffffffooooo......", ".....offlllllllllfffo.........", ".....ollfffffffflollo.........", "......ooooooooooo.oo..........", ".............................."], "loaf": ["..............................", "..............................", "..............................", ".................o......o.....", "................ofo....ofo....", "................offo..offo....", "...............ofdfo..opffo...", "...............ofdffoofppfo...", "................ooofffffoo....", "................offfddffffo...", "...............offffdffffffo..", "...............offfffffffffo..", "........ooooooofffffffffffffo.", "......oofdffdfofffffffeeellfo.", ".....offfdffdfofffffffffllllpo", "....offffffffffofffffbbflllllo", "...offfffffffffoffffffffllloo.", "...offffffffffffofffffffffo...", "....offffffffffffoofffffoo....", "....offflllllllllfdooooo......", ".....oofffffffffdoo...........", ".......oooooooooo............."], "loafOpen": ["..............................", "..............................", "..............................", ".................o......o.....", "................ofo....ofo....", "................offo..offo....", "...............ofdfo..opffo...", "...............ofdffoofppfo...", "................ooofffffoo....", "................offfddffffo...", "...............offffdffffffo..", "...............offfffffffffo..", "........oooooooffffffffwefffo.", "......oofdffdfoffffffffeellfo.", ".....offfdffdfoffffffffeelllpo", "....offffffffffofffffbbflllllo", "...offfffffffffoffffffffllloo.", "...offffffffffffofffffffffo...", "....offffffffffffoofffffoo....", "....offflllllllllfdooooo......", ".....oofffffffffdoo...........", ".......oooooooooo............."]};
-  const CSP = { o: C.out, f: C.fur, d: C.dark, l: C.light, p: C.pink, e: C.eye, w: C.white, b: C.blush };
-  function drawSide(frame, gx, gy, faceLeft) {
-    const rows = CAT_SIDE[frame];
-    ctx.fillStyle = 'rgba(0,0,0,0.18)'; ctx.fillRect(gx + 4, gy + 20, 22, 1);
-    rows.forEach((r, y) => { for (let x = 0; x < r.length; x++) { const c = CSP[r[x]]; if (c) { ctx.fillStyle = c; ctx.fillRect(gx + (faceLeft ? 29 - x : x), gy + y, 1, 1); } } });
-    // 胡须
-    ctx.fillStyle = C.whisker;
-    const wx = faceLeft ? gx - 1 : gx + 29, wd = faceLeft ? -1 : 1;
-    ctx.fillRect(wx, gy + 10, 2 * wd, 1); ctx.fillRect(wx, gy + 12, 2 * wd, 1);
-  }
-  const heartAt = (x, y) => { for (const [dx, dy] of [[0, 0], [2, 0], [0, 1], [1, 1], [2, 1], [1, 2]]) { ctx.fillStyle = '#ff5d8f'; ctx.fillRect(x + dx, y + dy, 1, 1); } };
-
-  // ---------- 小猫下来找小狗玩 ----------
-  let vis = null;                                   // { kind, phase, t, x, y, face }
-  let nextVisit = 8 * 14;                           // 第一次大约 14 秒后
-  const floorY = () => L.dog.y + 31;                // 小狗脚踩的那一行
-  const dogSnout = () => L.dog.x + dogS.x + 40;
-  function startVisit(kind) {
-    const k2 = kind || pick([['boop', 3], ['rub', 2], ['play', 2], ['nap', 1.5]]);
-    vis = { kind: k2, phase: 'down', t: tick, x: L.cat.x + 1, y: L.cat.y + 11, face: true, sx: L.cat.x + 1, sy: L.cat.y + 11 };
-    dogIdle.action = 'watch'; dogIdle.until = Infinity; dogIdle.phase = null;
-    talk([['cat', pick([['我下来啦！', 1], ['小狗～我来找你玩', 1], ['嘿咻！', 1]])]]);
-  }
-  function endVisit() { vis = null; nextVisit = tick + Math.round(rand(40, 90) * FPS); dogIdle.until = 0; catIdle.until = 0; }
-  function updateVisit() {
-    if (!vis) return;
-    const t = tick - vis.t, G = floorY() - 20;
-    const landX = Math.min(L.tree.x - 6, L.W - 34);
-    if (vis.phase === 'down') {                     // 从猫爬架上跳下来：一条抛物线
-      const p = Math.min(1, t / 10);
-      vis.x = Math.round(vis.sx + (landX - vis.sx) * p);
-      vis.y = Math.round(vis.sy + (G - vis.sy) * p - 14 * Math.sin(Math.PI * p));
-      if (p >= 1) { vis.phase = 'walk'; vis.t = tick; }
-      return;
-    }
-    const target = vis.kind === 'nap' ? dogSnout() + 2 : vis.kind === 'play' ? dogSnout() + 14 : dogSnout() + 1;
-    if (vis.phase === 'walk') {
-      vis.y = G; vis.face = true;
-      if (vis.x > target) vis.x -= 1; else if (vis.x < target) vis.x += 1;
-      if (vis.x === target) { vis.phase = 'act'; vis.t = tick; actLines(vis.kind); }
-      return;
-    }
-    if (vis.phase === 'act') {
-      const dur = { boop: 28, rub: 36, play: 40, nap: 90 }[vis.kind];
-      if (vis.kind === 'rub') vis.x = target + [0, 1, 2, 3, 2, 1][Math.floor(t / 2) % 6];
-      if (vis.kind === 'play') {
-        const k2 = t % 20;
-        vis.y = G - (k2 >= 10 && k2 < 16 ? [2, 5, 6, 5, 2, 0][k2 - 10] : 0);
-        vis.x = target - (k2 >= 10 && k2 < 16 ? k2 - 9 : k2 >= 16 ? 6 : 0);
-      }
-      if (t >= dur) { vis.phase = 'back'; vis.t = tick; if (vis.kind !== 'nap') talk([['cat', pick([['回去啦～', 1], ['下次再玩！', 1]])], ['dog', pick([['拜拜～', 1], ['汪！', 1]])]]); }
-      return;
-    }
-    if (vis.phase === 'back') {
-      vis.y = G; vis.face = false;
-      vis.x += 1;
-      if (vis.x >= landX) { vis.phase = 'up'; vis.t = tick; vis.sx = vis.x; vis.sy = G; }
-      return;
-    }
-    if (vis.phase === 'up') {
-      const p = Math.min(1, t / 10), tx = L.cat.x + 1, ty = L.cat.y + 11;
-      vis.x = Math.round(vis.sx + (tx - vis.sx) * p);
-      vis.y = Math.round(vis.sy + (ty - vis.sy) * p - 14 * Math.sin(Math.PI * p));
-      vis.face = tx < vis.sx;
-      if (p >= 1) endVisit();
-    }
-  }
-  function drawVisitCat() {
-    const t = tick - vis.t;
-    const walkF = 'walk' + (Math.floor(tick / 1) % 4);
-    let f = 'stand';
-    if (vis.phase === 'down' || vis.phase === 'up') f = 'walk1';
-    else if (vis.phase === 'walk' || vis.phase === 'back') f = walkF;
-    else if (vis.kind === 'boop') f = t < 6 ? 'stand' : t % 12 < 6 ? 'standHappy' : 'standClosed';
-    else if (vis.kind === 'rub') f = t % 4 < 2 ? 'standHappy' : 'standClosed';
-    else if (vis.kind === 'play') f = t % 20 < 10 ? 'crouch' : t % 20 < 16 ? 'walk1' : 'standHappy';
-    else if (vis.kind === 'nap') f = t < 8 ? 'loafOpen' : 'loaf';
-    drawSide(f, vis.x, vis.y, vis.face);
-    if (vis.phase === 'act' && vis.kind === 'boop' && t >= 6) heartAt(vis.x - 2, vis.y - 4 - (Math.floor(t / 3) % 4));
-    if (vis.phase === 'act' && vis.kind === 'rub' && t % 8 < 5) heartAt(vis.x + 10, vis.y - 5);
-    if (vis.phase === 'act' && vis.kind === 'nap' && t > 10) {
-      const z = t % 24; ctx.fillStyle = C.z;
-      for (const [dx, dy] of [[0, 0], [1, 0], [2, 0], [1, 1], [0, 2], [1, 2], [2, 2]]) ctx.fillRect(vis.x + 14 + dx + Math.floor(z / 8), vis.y - 2 - Math.floor(z / 3) + dy, 1, 1);
-    }
-  }
-
-  // ---------- 对话框 ----------
-  const bub = {};
-  for (const who of ['cat', 'dog']) { const b = document.createElement('div'); b.className = 'pr-say ' + who; b.hidden = true; root.appendChild(b); bub[who] = { el: b, until: 0 }; }
-  let sayQueue = [], lastSay = -999;
-  function talk(lines, force) {
-    if (!force && (tick - lastSay < 8 * FPS || sayQueue.length)) return;
-    let delay = 0;
-    for (const [who, text] of lines) { sayQueue.push({ who, text, at: tick + delay }); delay += Math.round(2.2 * FPS); }
-    lastSay = tick + delay;
-  }
-  function headPos(who) {
-    if (who === 'cat') {
-      if (vis) return { x: vis.x + (vis.face ? 8 : 22), y: vis.y - 1 };
-      return { x: L.cat.x + 16, y: L.cat.y + 1 };
-    }
-    const lying = lastDogPose === 'lie';
-    return { x: L.dog.x + dogS.x + (lying ? 32 : 30), y: L.dog.y + (lying ? 8 : -2) };
-  }
-  function updateBubbles() {
-    while (sayQueue.length && sayQueue[0].at <= tick) {
-      const q = sayQueue.shift(); const b = bub[q.who];
-      b.el.textContent = q.text; b.el.hidden = false; b.until = tick + Math.round(2.1 * FPS);
-      const other = bub[q.who === 'cat' ? 'dog' : 'cat']; other.el.hidden = true;
-    }
-    for (const who of ['cat', 'dog']) {
-      const b = bub[who];
-      if (!b.el.hidden && tick > b.until) b.el.hidden = true;
-      if (b.el.hidden) continue;
-      const h = headPos(who), p = g2css(h.x, h.y);
-      const w = b.el.offsetWidth, hh = b.el.offsetHeight, rw = root.clientWidth;
-      const left = Math.max(6, Math.min(rw - w - 6, p.x - w / 2));
-      b.el.style.left = left + 'px'; b.el.style.top = Math.max(6, p.y - hh - 8) + 'px';
-      b.el.style.setProperty('--tail', Math.max(10, Math.min(w - 14, p.x - left - 4)) + 'px');
-    }
-  }
-  function actLines(kind) {
-    const L2 = {
-      boop: [['cat', '碰碰鼻子～'], ['dog', '嘿嘿，好痒！']],
-      rub: [['cat', '蹭蹭～'], ['dog', '你好软呀'], ['cat', '呼噜呼噜']],
-      play: [['dog', '接球！'], ['cat', '看我的！']],
-      nap: [['cat', '借你肚子睡一下'], ['dog', '好暖和…'], ['cat', 'zZ']],
-    }[kind];
-    talk(L2, true);
-  }
-  const WEATHER_LINES = {
-    sunny: [['cat', '太阳好暖和～'], ['dog', '想出去散步！']],
-    night: [['cat', '星星好亮～'], ['dog', '月亮出来啦']],
-    cloudy: [['cat', '阴天最适合睡觉'], ['dog', '会不会下雨呀？']],
-    rain: [['cat', '下雨了，今天不出门'], ['dog', '想去踩水坑！']],
-    snow: [['dog', '下雪啦！！'], ['cat', '好冷，我要钻被窝']],
-    storm: [['dog', '打雷了…呜呜'], ['cat', '别怕，我陪着你']],
-  };
-  let lastWeather = null, lastDogPose = 'sit', weatherOverride = null;
 
   const rand = (a, b) => a + Math.random() * (b - a);
   const pick = (weights) => {
@@ -1491,7 +1441,251 @@ function mountPets(root, api) {
   function jumpAt(t) { const j = JUMP[t % JUMP.length]; return { lift: Math.min(0, j), squash: j > 0 ? 1 : 0 }; }
   const st = () => api.state();
   const hungry = (who) => st()[who].full < 30;
-  const asleep = () => api.env().sleepy;
+  let envNow = { period: 'afternoon', weather: 'sunny', sleepy: false };
+  const asleep = () => envNow.sleepy;
+  const exprOf = (who) => (expr[who] && tick < expr[who].until ? expr[who] : null);
+
+  // ---------- 小猫侧面 / 小狗背影（新画的，配色和桌面宠物一样） ----------
+  const CAT_SIDE = {"walk0":["...................o......o.......","..................oDo....ofo......","..................oDDo...offo.....",".................oDDDo..ofpfo.....",".................oDDDDoooppffo....","................oDDDDDFdfffffo....",".....oo..........oFFFdfdfdfffo....","....oddo........oFFfffffffffffo...","...odddo........offfffffffffffo...","...oddo........offfffffffweffffo..","...offo...oooooofffffffffeeffffo..","...offfo.oFFFFFofffffffffeelllpo..","....offooFFFdffdoffffffbbflllllo..","....offoffffdffdoffffffffflllolo..",".....ooffffffffffoffffffffffloo...","......offfffffffffoofffffffoo.....",".......offffffffffffooooooo.......","........offfffffffffffoo..........","........oDllllllllllloffo.........","........oDDolloooooDDoffo.........","........oDDollo...oDDoffo.........","........ollollo...ollollo.........",".........oo.oo.....oo.oo..........","..................................","..................................",".................................."],"walk1":["...................o......o.......","..................oDo....ofo......","..................oDDo...offo.....",".................oDDDo..ofpfo.....",".................oDDDDoooppffo....","................oDDDDDFdfffffo....","....oo...........oFFFdfdfdfffo....","...oddo.........oFFfffffffffffo...","..odddo.........offfffffffffffo...","..oddo.........offfffffffweffffo..","..offfo...oooooofffffffffeeffffo..","...offo..oFFFFFofffffffffeelllpo..","...offfooFFFdffdoffffffbbflllllo..","....offoffffdffdoffffffffflllolo..",".....ooffffffffffoffffffffffloo...","......offfffffffffoofffffffoo.....",".......offffffffffffooooooo.......","........offfffffffffffooo.........",".......oDDlllllllllllooffo........",".......oDDooolloooDDo.offo........",".......ollo.ollo.oDDo.ollo........","........oo..ollo.ollo..oo.........",".............oo...oo..............","..................................","..................................",".................................."],"walk2":["...................o......o.......","..................oDo....ofo......","..................oDDo...offo.....",".................oDDDo..ofpfo.....",".................oDDDDoooppffo....","................oDDDDDFdfffffo....",".....oo..........oFFFdfdfdfffo....","....oddo........oFFfffffffffffo...","...odddo........offfffffffffffo...","...oddo........offfffffffweffffo..","...offo...oooooofffffffffeeffffo..","...offfo.oFFFFFofffffffffeelllpo..","....offooFFFdffdoffffffbbflllllo..","....offoffffdffdoffffffffflllolo..",".....ooffffffffffoffffffffffloo...","......offfffffffffoofffffffoo.....",".......offffffffffffooooooo.......","........offfffffffffffoo..........","........oDllllllllllloffo.........","........oDDolloooooDDoffo.........","........oDDollo...oDDoffo.........","........ollollo...ollollo.........",".........oo.oo.....oo.oo..........","..................................","..................................",".................................."],"walk3":["...................o......o.......","..................oDo....ofo......","..................oDDo...offo.....",".................oDDDo..ofpfo.....",".................oDDDDoooppffo....","................oDDDDDFdfffffo....","....oo...........oFFFdfdfdfffo....","...oddo.........oFFfffffffffffo...","..odddo.........offfffffffffffo...","..oddo.........offfffffffweffffo..","..offfo...oooooofffffffffeeffffo..","...offo..oFFFFFofffffffffeelllpo..","...offfooFFFdffdoffffffbbflllllo..","....offoffffdffdoffffffffflllolo..",".....ooffffffffffoffffffffffloo...","......offfffffffffoofffffffoo.....",".......offffffffffffooooooo.......","........offfffffffffffo...........",".........olllllllllllffo..........",".........oDlloooooooDffo..........",".........oDllo.....olffo..........",".........ollo.......ollo..........","..........oo.........oo...........","..................................","..................................",".................................."],"stand":["...................o......o.......","..................oDo....ofo......","..................oDDo...offo.....",".................oDDDo..ofpfo.....",".................oDDDDoooppffo....","................oDDDDDFdfffffo....",".....oo..........oFFFdfdfdfffo....","....oddo........oFFfffffffffffo...","...odddo........offfffffffffffo...","...oddo........offfffffffweffffo..","...offo...oooooofffffffffeeffffo..","...offfo.oFFFFFofffffffffeelllpo..","....offooFFFdffdoffffffbbflllllo..","....offoffffdffdoffffffffflllolo..",".....ooffffffffffoffffffffffloo...","......offfffffffffoofffffffoo.....",".......offffffffffffooooooo.......","........offfffffffffffoo..........","........oDllllllllllloffo.........","........oDDolloooooDDoffo.........","........oDDollo...oDDoffo.........","........ollollo...ollollo.........",".........oo.oo.....oo.oo..........","..................................","..................................",".................................."],"standHappy":["...................o......o.......","..................oDo....ofo......","..................oDDo...offo.....",".................oDDDo..ofpfo.....",".................oDDDDoooppffo....","................oDDDDDFdfffffo....",".....oo..........oFFFdfdfdfffo....","....oddo........oFFfffffffffffo...","...odddo........offfffffffffffo...","...oddo........offfffffffffffffo..","...offo...oooooofffffffffefffffo..","...offfo.oFFFFFoffffffffefelllpo..","....offooFFFdffdoffffffbbflllllo..","....offoffffdffdoffffffffflllolo..",".....ooffffffffffoffffffffffloo...","......offfffffffffoofffffffoo.....",".......offffffffffffooooooo.......","........offfffffffffffoo..........","........oDllllllllllloffo.........","........oDDolloooooDDoffo.........","........oDDollo...oDDoffo.........","........ollollo...ollollo.........",".........oo.oo.....oo.oo..........","..................................","..................................",".................................."],"standClosed":["...................o......o.......","..................oDo....ofo......","..................oDDo...offo.....",".................oDDDo..ofpfo.....",".................oDDDDoooppffo....","................oDDDDDFdfffffo....",".....oo..........oFFFdfdfdfffo....","....oddo........oFFfffffffffffo...","...odddo........offfffffffffffo...","...oddo........offfffffffffffffo..","...offo...oooooofffffffffffffffo..","...offfo.oFFFFFoffffffffeeelllpo..","....offooFFFdffdoffffffbbflllllo..","....offoffffdffdoffffffffflllolo..",".....ooffffffffffoffffffffffloo...","......offfffffffffoofffffffoo.....",".......offffffffffffooooooo.......","........offfffffffffffoo..........","........oDllllllllllloffo.........","........oDDolloooooDDoffo.........","........oDDollo...oDDoffo.........","........ollollo...ollollo.........",".........oo.oo.....oo.oo..........","..................................","..................................",".................................."],"standTalk":["...................o......o.......","..................oDo....ofo......","..................oDDo...offo.....",".................oDDDo..ofpfo.....",".................oDDDDoooppffo....","................oDDDDDFdfffffo....",".....oo..........oFFFdfdfdfffo....","....oddo........oFFfffffffffffo...","...odddo........offfffffffffffo...","...oddo........offfffffffweffffo..","...offo...oooooofffffffffeeffffo..","...offfo.oFFFFFofffffffffeelllpo..","....offooFFFdffdoffffffbbflllllo..","....offoffffdffdofffffffffllloo...",".....ooffffffffffofffffffffflopo..","......offfffffffffoofffffffoo.o...",".......offffffffffffooooooo.......","........offfffffffffffoo..........","........oDllllllllllloffo.........","........oDDolloooooDDoffo.........","........oDDollo...oDDoffo.........","........ollollo...ollollo.........",".........oo.oo.....oo.oo..........","..................................","..................................",".................................."],"crouch":["..................................","..................................","..................................","...................o......o.......","..................oDo....ofo......","..................oDDo...offo.....",".................oDDDo..ofpfo.....",".................oDDDDoooppffo....","................oDDDDDFdfffffo....",".................oFFFdfdfdfffo....","................oFFfffffffffffo...","................offfffffffffffo...",".oo.......oooooofffffffffweffffo..","oddo.....oFFFFFofffffffffeeffffo..","odddooo.oFFFdffofffffffffeelllpo..",".oddfffoffffdffdoffffffbbflllllo..","..offfofffffffffoffffffffflllolo..","...ooooffffffffffoffffffffffloo...",".......offffffffffoofffffffoo.....",".......oDfffffffffffooooooo.......",".......oDDllllllllllloffo.........",".......ollolloooooollollo.........","........oo.oo......oo.oo..........","..................................","..................................",".................................."],"leap":["..................................","....................o......o......","...................oDo....ofo.....","...................oDDo...offo....","..................oDDDo..ofpfo....","..................oDDDDoooppffo...",".................oDDDDDFdfffffo...","..................oFFFdfdfdfffo...",".................oFFfffffffffffo..","oo..........oooooofffffffffffffo..","ddo.....ooooFFFFofffffffffweffffo.","dddoooooFFFFdffdofffffffffeeffffo.","oddfffofffffdffdofffffffffeelllpo.",".ooffofffffffffffoffffffbbflllllo.","...ooofffffffffffoffffffffflllolo.","......offfffffffffoffffffffffloo..",".......oflllllllllloofffffffoo....",".......oDololllllllooooooooo......","......oDolo.ooooooo....ofoDo......",".....ololo..............olDlo.....","......o.o................ooo......","..................................","..................................","..................................","..................................",".................................."],"land":["..................................","..................................","..................................","...................o......o.......","..................oDo....ofo......","..................oDDo...offo.....",".................oDDDo..ofpfo.....",".................oDDDDoooppffo....","................oDDDDDFdfffffo....",".................oFFFdfdfdfffo....","................oFFfffffffffffo...","................offfffffffffffo...",".oo.......oooooofffffffffffffffo..","oddo.....oFFFFFofffffffffffffffo..","odddooo.oFFFdffoffffffffeeelllpo..",".oddfffoffffdffdoffffffbbflllllo..","..offfofffffffffoffffffffflllolo..","...ooooffffffffffoffffffffffloo...",".......offffffffffoofffffffoo.....",".......oDfffffffffffooooooo.......",".......oDDllllllllllloffo.........",".......ollolloooooollollo.........","........oo.oo......oo.oo..........","..................................","..................................",".................................."],"loaf":["..................................","..................................","..................................","..................................","..................................","..................................","..................................","...................o......o.......","..................oDo....ofo......","..................oDDo...offo.....",".................oDDDo..ofpfo.....",".................oDDDDoooppffo....","................oDDDDDFdfffffo....",".................oFFFdfdfdfffo....",".............ooooFFfffffffffffo...",".........ooooFFFofffffffffffffo...","........oFFFdFfofffffffffffffffo..",".......offffdffofffffffffffffffo..","......offffffffoffffffffeeelllpo..","......offfffffffoffffffbbflllllo..",".......offffffffoffffffffflllolo..",".......oofllllllloffffffffffloo...","........ooooollllloofffffffoo.....","..........oooooooo..ooooooo.......","..................................",".................................."],"loafOpen":["..................................","..................................","..................................","..................................","..................................","..................................","..................................","...................o......o.......","..................oDo....ofo......","..................oDDo...offo.....",".................oDDDo..ofpfo.....",".................oDDDDoooppffo....","................oDDDDDFdfffffo....",".................oFFFdfdfdfffo....",".............ooooFFfffffffffffo...",".........ooooFFFofffffffffffffo...","........oFFFdFfofffffffffweffffo..",".......offffdffofffffffffeeffffo..","......offffffffofffffffffeelllpo..","......offfffffffoffffffbbflllllo..",".......offffffffoffffffffflllolo..",".......oofllllllloffffffffffloo...","........ooooollllloofffffffoo.....","..........oooooooo..ooooooo.......","..................................",".................................."],"standHeart":["...................o......o.......","..................oDo....ofo......","..................oDDo...offo.....",".................oDDDo..ofpfo.....",".................oDDDDoooppffo....","................oDDDDDFdfffffo....",".....oo..........oFFFdfdfdfffo....","....oddo........oFFfffffffffffo...","...odddo........offfffffffffffo...","...oddo........offffffffhfhffffo..","...offo...ooooooffffffffhhhffffo..","...offfo.oFFFFFofffffffffhllllpo..","....offooFFFdffdoffffffbbflllllo..","....offoffffdffdofffffffffllloo...",".....ooffffffffffofffffffffflopo..","......offfffffffffoofffffffoo.o...",".......offffffffffffooooooo.......","........offfffffffffffoo..........","........oDllllllllllloffo.........","........oDDolloooooDDoffo.........","........oDDollo...oDDoffo.........","........ollollo...ollollo.........",".........oo.oo.....oo.oo..........","..................................","..................................",".................................."],"standMeh":["...................o......o.......","..................oDo....ofo......","..................oDDo...offo.....",".................oDDDo..ofpfo.....",".................oDDDDoooppffo....","................oDDDDDFdfffffo....",".....oo..........oFFFdfdfdfffo....","....oddo........oFFfffffffffffo...","...odddo........offfffffffffffo...","...oddo........offfffffffffffffo..","...offo...ooooooffffffffoooffffo..","...offfo.oFFFFFofffffffffeelllpo..","....offooFFFdffdoffffffbbflllllo..","....offoffffdffdofffffffffllooo...",".....ooffffffffffofffffffffflo....","......offfffffffffoofffffffoo.....",".......offffffffffffooooooo.......","........offfffffffffffoo..........","........oDllllllllllloffo.........","........oDDolloooooDDoffo.........","........oDDollo...oDDoffo.........","........ollollo...ollollo.........",".........oo.oo.....oo.oo..........","..................................","..................................",".................................."]};
+  const DOG_BACK = {"back0":[".....oo............oo.......","....ommo..........ommo......","...ommmo..........ommmo.....","...ommmmo........ommmmo.....","..ommmlmo........omlmmmo....","..ommmllmoooooooomllmmmo....","..ommmllmtttttttmllmmmo.....","...ommlttttttttttttlmmo.....","...ottttttttttttttttto......","..ottttttttttttttttttto.....","..ottttttttttttttttttto.....","..ottttttttttttttttttto.....","...ottttttttttttttttto......","....ottttttttttttttto.......",".....ottttttttttttto........","....otttkkkkkkkkkttto.......","...ottkkkkkkkkkkkkktto......","..ottkkkkkkkkkkkkkkktto.....","..otkkkkkkkkkkkkkkkkkto.....",".ottkkkkkkkkkkkkkkkkktto....",".ottkkkkkkkkkkkkkkkkktto....",".otttkkkkkkkkkkkkkkkttto....",".ottttkkkkkkkkkkkkkkttto....","ottttttkkkkkkkkkktttttto....","otttttttkkkkkkkkttttttto....","ottttttttkkkkkktttttttto....","olttttttttkkkkttttttttlo....","olltttttttkkkktttttttllo....",".olltttttkkkkkktttttllo.....","..ollllllkkkkkkllllllo......","...ooooookkkkkkkkktoo.......",".........okkkkkkkktto.......","..........oooooooooo........"],"back1":[".....oo............oo.......","....ommo..........ommo......","...ommmo..........ommmo.....","...ommmmo........ommmmo.....","..ommmlmo........omlmmmo....","..ommmllmoooooooomllmmmo....","..ommmllmtttttttmllmmmo.....","...ommlttttttttttttlmmo.....","...ottttttttttttttttto......","..ottttttttttttttttttto.....","..ottttttttttttttttttto.....","..ottttttttttttttttttto.....","...ottttttttttttttttto......","....ottttttttttttttto.......",".....ottttttttttttto........","....otttkkkkkkkkkttto.......","...ottkkkkkkkkkkkkktto......","..ottkkkkkkkkkkkkkkktto.....","..otkkkkkkkkkkkkkkkkkto.....",".ottkkkkkkkkkkkkkkkkktto....",".ottkkkkkkkkkkkkkkkkktto....",".otttkkkkkkkkkkkkkkkttto....",".ottttkkkkkkkkkkkkkkttto....","ottttttkkkkkkkkkktttttto....","otttttttkkkkkkkkttttttto....","ottttttttkkkkkktttttttto....","olttttttttkkkkttttttttlo....","olltttttttkkkktttttttllo....",".olltttttkkkkkktttttllo.....","..ollllllkkkkkkllllllo......","...ooooookkkkkkkkkkto.......",".........ookkkkkkkktto......","...........oooooooooo......."]};
+  const CSP = { o: C.out, f: C.fur, F: '#ffb877', d: C.dark, D: '#c06f2e', l: C.light, p: C.pink, e: C.eye, w: C.white, b: C.blush, h: C.heart };
+  const DBP = { o: '#1a100b', t: '#c98a4b', l: '#e8b87a', s: '#9a6634', k: '#241a14', m: '#2a1d16' };
+  const SIDE_W = CAT_SIDE.stand[0].length;
+  // 每一帧鼻子的位置（画胡须用）
+  const NOSE = {};
+  for (const [f, rows] of Object.entries(CAT_SIDE)) {
+    for (let y = 0; y < rows.length && !NOSE[f]; y++) { const i = rows[y].lastIndexOf('p'); if (i > 24 && rows[y][i + 1] === 'o') NOSE[f] = { x: i + 2, y: y + 1 }; }
+  }
+  function drawMap(rows, pal, gx, gy, flip) {
+    const w = rows[0].length;
+    rows.forEach((r, y) => { for (let x = 0; x < r.length; x++) { const c = pal[r[x]]; if (c) { ctx.fillStyle = c; ctx.fillRect(gx + (flip ? w - 1 - x : x), gy + y, 1, 1); } } });
+  }
+  function drawSide(frame, gx, gy, faceLeft, shadow = true) {
+    if (shadow) { ctx.fillStyle = 'rgba(0,0,0,0.16)'; ctx.fillRect(gx + 8, gy + 23, 18, 1); }
+    drawMap(CAT_SIDE[frame], CSP, gx, gy, faceLeft);
+    const n = NOSE[frame];
+    if (n) {
+      ctx.fillStyle = C.whisker;
+      const wx = faceLeft ? gx + SIDE_W - 1 - n.x - 1 : gx + n.x;
+      ctx.fillRect(wx, gy + n.y, 2, 1); ctx.fillRect(wx, gy + n.y + 2, 2, 1);
+    }
+  }
+  const heartAt = (x, y) => { ctx.fillStyle = '#ff5d8f'; for (const [dx, dy] of [[0, 0], [2, 0], [0, 1], [1, 1], [2, 1], [1, 2]]) ctx.fillRect(x + dx, y + dy, 1, 1); };
+  const zAt = (x, y) => { ctx.fillStyle = C.z; for (const [dx, dy] of [[0, 0], [1, 0], [2, 0], [1, 1], [0, 2], [1, 2], [2, 2]]) ctx.fillRect(x + dx, y + dy, 1, 1); };
+
+  // ---------- 小猫下架子：架顶 → 中间那层 → 地上，一层一层跳（回去时反过来） ----------
+  let vis = null;   // { kind, phase, t, x, y, face, hop, leaving }
+  let nextVisit = 8 * 14;
+  const groundY = () => L.dog.y + 31;               // 地板上脚踩的那一行
+  const sideGround = () => groundY() - 22;          // 侧面小猫站在地上时的 y
+  const dogSnout = () => L.dog.x + dogS.x + 41;
+  const seatY = () => L.floorY - 10;                // 沙发坐垫面
+  const sofaCat = () => ({ x: L.sofa.x + L.sofa.w - 34, y: seatY() + 4 - 31 });
+  const sofaDog = () => ({ x: L.sofa.x + 4, y: seatY() + 4 - DOG_BACK.back0.length });
+  const topSpot = () => ({ x: L.cat.x - 1, y: L.treeTop - 22 });
+  const midSpot = () => ({ x: Math.min(L.tree.x + 4, L.W - SIDE_W + 2), y: L.treeTop + 22 - 22 });
+  const floorSpot = () => ({ x: Math.min(L.tree.x - (L.wide ? 10 : 20), L.W - SIDE_W - 2), y: sideGround() });
+  function catTarget(kind) {
+    if (kind === 'play') return dogSnout() + 12;
+    if (kind === 'sofa') return Math.min(floorSpot().x, sofaCat().x + 2);
+    return dogSnout() - 1;
+  }
+  // 一串跳跃：每跳 = 蹲下蓄力 → 抛物线 → 落地缓冲
+  function hops(points, then) { vis.hop = { pts: points, i: 0, sub: 'crouch', t: tick, sx: vis.x, sy: vis.y, then }; vis.phase = 'hop'; }
+  function startVisit(kind, instant) {
+    const k2 = kind || pick([['boop', 3], ['rub', 2], ['play', 2], ['nap', 1.2], ['sofa', 2.4]]);
+    const t0 = topSpot();
+    vis = { kind: k2, phase: 'hop', t: tick, x: t0.x, y: t0.y, face: true, leaving: false };
+    dogIdle.action = 'watch'; dogIdle.until = Infinity; dogIdle.phase = null;
+    if (instant) { vis.phase = 'act'; vis.x = catTarget(k2); vis.y = sideGround(); dogS.x = 0; return; }
+    hops([{ ...midSpot(), h: 3, n: 5 }, { ...floorSpot(), h: 5, n: 8 }], 'walk');
+    if (k2 === 'sleep') talk([['cat', '该睡觉啦～'], ['dog', '一起睡！']], true);
+    else if (k2 === 'sofa') talk([['cat', '一起看窗外吧～'], ['dog', '好呀！']], true);
+    else talk([['cat', pick([['我下来啦！', 1], ['小狗～我来找你玩', 1], ['嘿咻！', 1]])]], true);
+  }
+  function endVisit() { vis = null; dogSofa.phase = dogSofa.phase === 'sit' ? 'down' : dogSofa.phase; nextVisit = tick + Math.round(rand(40, 90) * FPS); dogIdle.until = 0; catIdle.until = 0; }
+  function goHome() {
+    vis.leaving = true;
+    hops([{ ...midSpot(), h: 4, n: 6 }, { ...topSpot(), h: 4, n: 6 }], 'done');
+  }
+  function arc(p, sx, sy, tx, ty, h) {
+    return { x: Math.round(sx + (tx - sx) * p), y: Math.round(sy + (ty - sy) * p - h * 4 * p * (1 - p)) };
+  }
+  function updateHop() {
+    const H2 = vis.hop, pt = H2.pts[H2.i], t = tick - H2.t;
+    vis.face = pt.x < H2.sx || (pt.x === H2.sx && vis.face);
+    if (H2.sub === 'crouch') { if (t >= 2) { H2.sub = 'air'; H2.t = tick; } return; }
+    if (H2.sub === 'air') {
+      const p = Math.min(1, (t + 1) / pt.n), q = arc(p, H2.sx, H2.sy, pt.x, pt.y, pt.h);
+      vis.x = q.x; vis.y = q.y;
+      if (p >= 1) { H2.sub = 'land'; H2.t = tick; }
+      return;
+    }
+    if (t >= 2) {
+      H2.i++; H2.sx = vis.x; H2.sy = vis.y; H2.sub = 'crouch'; H2.t = tick;
+      if (H2.i >= H2.pts.length) {
+        vis.hop = null;
+        if (H2.then === 'done') endVisit();
+        else { vis.phase = H2.then; vis.t = tick; if (H2.then === 'act') onArrive(); }
+      }
+    }
+  }
+  function onArrive() {
+    if (vis.kind === 'sofa') { const s = sofaCat(); vis.x = s.x; return; }
+    actLines(vis.kind);
+  }
+  function updateVisit() {
+    if (!vis) return;
+    if (vis.phase === 'hop') { updateHop(); return; }
+    const t = tick - vis.t, G = sideGround();
+    switch (vis.phase) {
+      case 'walk': {
+        vis.y = G;
+        const target = catTarget(vis.kind);
+        vis.face = vis.x > target;
+        if (vis.x !== target) vis.x += vis.x > target ? -1 : 1;
+        else if (vis.kind === 'sofa') { const s = sofaCat(); hops([{ x: s.x + 2, y: seatY() + 3 - 22, h: 6, n: 7 }], 'act'); }
+        else { vis.phase = 'act'; vis.t = tick; onArrive(); }
+        return;
+      }
+      case 'act': {
+        if (vis.kind === 'sleep') { if (!envNow.sleepy) { vis.phase = 'back'; vis.t = tick; talk([['dog', '早安～'], ['cat', '再睡五分钟…']], true); } return; }
+        const dur = { boop: 28, rub: 36, play: 40, nap: 90, sofa: 260 }[vis.kind];
+        const target = catTarget(vis.kind);
+        if (vis.kind === 'rub') vis.x = target + [0, 1, 2, 3, 2, 1][Math.floor(t / 2) % 6];
+        if (vis.kind === 'play') {
+          const k2 = t % 20;
+          vis.y = G - (k2 >= 10 && k2 < 16 ? [2, 5, 6, 5, 2, 0][k2 - 10] : 0);
+          vis.x = target - (k2 >= 10 && k2 < 16 ? k2 - 9 : k2 >= 16 ? 6 : 0);
+        }
+        if (vis.kind === 'sofa' && t > 8 && t % 72 === 12 && t < dur - 20) talk(sofaLines(), true);
+        if (t >= dur) {
+          if (vis.kind === 'sofa') { vis.leaving = true; const s = sofaCat(); vis.x = s.x + 2; vis.y = seatY() + 3 - 22; hops([{ x: vis.x - 2, y: G, h: 4, n: 6 }], 'back'); }
+          else { vis.phase = 'back'; vis.t = tick; talk([['cat', pick([['回去啦～', 1], ['下次再玩！', 1]])], ['dog', pick([['拜拜～', 1], ['汪！', 1]])]]); }
+        }
+        return;
+      }
+      case 'back': {
+        vis.y = G; vis.leaving = true;
+        const fx = floorSpot().x;
+        vis.face = vis.x > fx;
+        if (vis.x !== fx) vis.x += vis.x > fx ? -1 : 1;
+        else goHome();
+        return;
+      }
+    }
+  }
+  function drawVisitCat() {
+    const t = tick - vis.t;
+    let f = 'stand', dy = 0;
+    if (vis.phase === 'hop') {
+      const sub = vis.hop.sub;
+      f = sub === 'crouch' ? 'crouch' : sub === 'air' ? 'leap' : 'land';
+    } else if (vis.phase === 'walk' || vis.phase === 'back') f = 'walk' + (tick % 4);
+    else if (vis.kind === 'sofa') {
+      // 坐在沙发上看窗外：背影（桌面宠物本来就有的猫背面）
+      const s = sofaCat();
+      ctx.setTransform(1, 0, 0, 1, s.x - CAT_X, s.y - CAT_Y);
+      cat.cat({ back: true, wag: [0, 1, 0, -1][Math.floor(tick / 3) % 4], noShadow: true, headDy: t % 48 < 24 ? 0 : 1, twitch: t % 40 === 0 ? 'left' : undefined });
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      return;
+    } else if (vis.kind === 'boop') f = t < 6 ? 'stand' : t % 12 < 6 ? 'standHappy' : 'standClosed';
+    else if (vis.kind === 'rub') f = t % 4 < 2 ? 'standHappy' : 'standClosed';
+    else if (vis.kind === 'play') f = t % 20 < 10 ? 'crouch' : t % 20 < 16 ? 'leap' : 'standHappy';
+    else if (vis.kind === 'nap' || vis.kind === 'sleep') { f = vis.kind === 'nap' && t < 8 ? 'loafOpen' : 'loaf'; dy = -1; }
+    const e = exprOf('cat');
+    if (e && /^stand/.test(f)) f = e.eyes === 'heart' ? 'standHeart' : e.eyes === 'meh' ? 'standMeh' : f;
+    drawSide(f, vis.x, vis.y + dy, vis.face, vis.phase !== 'hop' || vis.hop.sub !== 'air');
+    if (vis.phase !== 'act') return;
+    if (vis.kind === 'boop' && t >= 6) heartAt(vis.x - 2, vis.y + 2 - (Math.floor(t / 3) % 4));
+    if (vis.kind === 'rub' && t % 8 < 5) heartAt(vis.x + 12, vis.y);
+    if ((vis.kind === 'nap' || vis.kind === 'sleep') && t > 10) { const z = t % 24; zAt(vis.x + 20 + Math.floor(z / 8), vis.y + 6 - Math.floor(z / 3)); }
+  }
+
+  // ---------- 对话框（说话）和想法泡泡（想事情） ----------
+  const bub = {};
+  for (const who of ['cat', 'dog', 'both']) { const b = document.createElement('div'); b.className = 'pr-say ' + who; b.hidden = true; root.appendChild(b); bub[who] = { el: b, until: 0 }; }
+  let sayQueue = [], lastSay = -999;
+  // lines: [[who, text, opts]]，opts: { think: true, eyes, mouth, mark }
+  function talk(lines, force) {
+    if (!lines || !lines.length) return;
+    if (!force && (tick - lastSay < 8 * FPS || sayQueue.length)) return;
+    if (force) sayQueue = [];
+    let delay = 0;
+    for (const [who, text, opts] of lines) { sayQueue.push({ who, text, opts: opts || {}, at: tick + delay }); delay += Math.round((opts && opts.think ? 3.2 : 2.4) * FPS); }
+    lastSay = tick + delay;
+  }
+  function headPos(who) {
+    if (who === 'both') { const a = headPos('cat'), b = headPos('dog'); return { x: Math.round((a.x + b.x) / 2), y: Math.min(a.y, b.y) - 2 }; }
+    if (who === 'cat') {
+      if (vis && vis.kind === 'sofa' && vis.phase === 'act') { const s = sofaCat(); return { x: s.x + 16, y: s.y + 4 }; }
+      if (vis) return { x: vis.x + (vis.face ? 10 : 24), y: vis.y + 2 };
+      return { x: L.cat.x + 16, y: L.cat.y + 2 };
+    }
+    if (dogOnSofa()) { const s = sofaDog(); return { x: s.x + 13, y: s.y }; }
+    const lying = lastDogPose === 'lie';
+    return { x: L.dog.x + dogS.x + (lying ? 34 : 33), y: L.dog.y + (lying ? 8 : -2) };
+  }
+  function updateBubbles() {
+    while (sayQueue.length && sayQueue[0].at <= tick) {
+      const q = sayQueue.shift(), b = bub[q.who];
+      b.el.textContent = q.text; b.el.hidden = false; b.until = tick + Math.round((q.opts.think ? 3 : 2.2) * FPS);
+      b.el.classList.toggle('think', !!q.opts.think);
+      for (const o of ['cat', 'dog', 'both']) if (o !== q.who) bub[o].el.hidden = true;
+      if (q.who !== 'both' && (q.opts.eyes || q.opts.mouth || q.opts.mark)) expr[q.who] = { ...q.opts, until: b.until };
+    }
+    for (const who of ['cat', 'dog', 'both']) {
+      const b = bub[who];
+      if (!b.el.hidden && tick > b.until) b.el.hidden = true;
+      if (b.el.hidden) continue;
+      const h = headPos(who), p = g2css(h.x, h.y);
+      const w = b.el.offsetWidth, hh = b.el.offsetHeight, rw = root.clientWidth;
+      const left = Math.max(6, Math.min(rw - w - 6, p.x - w / 2));
+      b.el.style.left = left + 'px'; b.el.style.top = Math.max(6, p.y - hh - (b.el.classList.contains('think') ? 16 : 10)) + 'px';
+      b.el.style.setProperty('--tail', Math.max(10, Math.min(w - 14, p.x - left - 4)) + 'px');
+    }
+  }
+  function actLines(kind) {
+    talk({
+      boop: [['cat', '碰碰鼻子～'], ['dog', '嘿嘿，好痒！']],
+      rub: [['cat', '蹭蹭～'], ['dog', '你好软呀'], ['cat', '呼噜呼噜']],
+      play: [['dog', '接球！'], ['cat', '看我的！']],
+      nap: [['cat', '借你肚子睡一下'], ['dog', '好暖和…']],
+      sleep: [['dog', '晚安～'], ['cat', '晚安，明天见']],
+    }[kind], true);
+  }
+  function sofaLines() {
+    const w = envNow.weather, night = envNow.period === 'night';
+    if (w === 'rain' || w === 'storm') return pick([[[['dog', '雨下得好大'], ['cat', '还是在家最舒服']], 1], [[['cat', '听，雨声'], ['dog', '滴答滴答～']], 1]]);
+    if (w === 'snow') return [['dog', '雪越下越大了！'], ['cat', '外面白白的～']];
+    if (night) return pick([[[['cat', '星星好多呀'], ['dog', '那颗最亮！']], 1], [[['dog', '月亮弯弯的'], ['cat', '像一块饼干']], 1]]);
+    return pick([[[['dog', '外面有小鸟！'], ['cat', '我要抓它！']], 1], [[['cat', '今天天气真好'], ['dog', '想出去散步～']], 1], [[['dog', '那朵云像骨头'], ['cat', '你就知道吃']], 1]]);
+  }
+  const WEATHER_LINES = {
+    sunny: [['cat', '太阳好暖和～'], ['dog', '想出去散步！']],
+    night: [['cat', '星星好亮～'], ['dog', '月亮出来啦']],
+    cloudy: [['cat', '阴天最适合睡觉'], ['dog', '会不会下雨呀？']],
+    rain: [['cat', '下雨了，今天不出门'], ['dog', '想去踩水坑！']],
+    snow: [['dog', '下雪啦！！'], ['cat', '好冷，我要钻被窝']],
+    storm: [['dog', '打雷了…呜呜'], ['cat', '别怕，我陪着你']],
+  };
+  const weatherKey = (e) => (e.weather === 'sunny' && e.period === 'night' ? 'night' : e.weather);
+  // 花痴四连
+  const LOVE = [
+    ['dog', 'OA真好看~', { eyes: 'heart', mouth: 'open' }],
+    ['cat', '卧草，真是个花痴', { eyes: 'meh', mouth: 'wavy', mark: 'gloom' }],
+    ['cat', '撒库拉真好看', { eyes: 'heart', mouth: 'smile' }],
+    ['dog', '眼光真差', { eyes: 'meh', mouth: 'flat' }],
+  ];
+  const THINK = {
+    cat: [['cat', '巴萨什么时候拿欧冠？', { think: true, eyes: 'up', mouth: 'small' }]],
+    dog: [['dog', '今天股票涨了吗？', { think: true, eyes: 'up' }]],
+  };
+  let nextChat = 8 * 24;
+
+  let lastSleepy = null, lastWeather = null, lastDogPose = 'sit', weatherOverride = null;
+  const dogSofa = { phase: null, t: 0 };
+  const dogOnSofa = () => dogSofa.phase === 'sit';
 
   // ================= 小猫 =================
   function catMode() {
@@ -1509,11 +1703,17 @@ function mountPets(root, api) {
     catIdle.until = now + dur[catIdle.action];
     catIdle.start = tick;
     const CL = { coffee: [['cat', '咖啡时间～'], ['dog', '我也想喝一口！']], hum: [['cat', '啦啦啦～']], yawn: [['cat', '好困哦…']], groom: [['cat', '洗洗脸～']], look: [['cat', '小狗在干嘛呢？']] }[catIdle.action];
-    if (CL && Math.random() < 0.55) talk(CL);
+    if (CL && Math.random() < 0.45) talk(CL);
   }
   function drawCat(mode, now, info) {
     cat.shift(0);
     const wag = [0, 1, 0, -1][Math.floor(tick / 3) % 4];
+    const e = exprOf('cat');
+    if (e && (mode === 'idle' || mode === 'hungry')) {
+      cat.cat({ eyes: e.eyes, mouth: e.mouth || 'small', cheeks: e.eyes === 'heart', mark: e.mark, tick, wag, headDy: e.eyes === 'up' ? -1 : 0, look: e.eyes === 'meh' ? -1 : 0 });
+      if (e.eyes === 'heart' && tick % 6 < 4) cat.hearts(tick);
+      return;
+    }
     switch (mode) {
       case 'idle': {
         catIdleAction(now);
@@ -1606,7 +1806,7 @@ function mountPets(root, api) {
     dogIdle.start = tick;
     const DL = { sneeze: [['dog', '阿嚏！'], ['cat', '长命百岁！']], chase: [['dog', '尾巴别跑！'], ['cat', '…它又在追尾巴了']], window: [['dog', '外面有小鸟！']], shake: [['dog', '抖抖抖～']],
       dribble: [['dog', '球球！']], curious: [['dog', '那是什么？']], nap: [['dog', '眯一会儿…']], pant: [['dog', '哈～哈～']] }[next];
-    if (DL && Math.random() < 0.5) talk(DL);
+    if (DL && Math.random() < 0.45) talk(DL);
   }
   function dogFrame(now) {
     const base = () => ({ x: dogS.x, facing: dogS.facing });
@@ -1627,14 +1827,16 @@ function mountPets(root, api) {
       return { act: 'happy', draw: { ...base(), pose: 'sit', eyes: 'happy', mouth: 'pant', cheeks: true, wag: wagFast, bowl: 0 } };
     }
     if (tick - petStart.dog < PET_TICKS) {
-      if (!walkTo(dogS.x)) {}
       return { act: 'petted', draw: { ...base(), pose: 'sit', eyes: 'happy', mouth: 'pant', cheeks: true, wag: wagFast, headDy: tick % 4 < 2 ? 0 : 1 } };
     }
     if (tick - happyStart.dog < HAPPY_TICKS) {
       dogS.facing = 1;
       return { act: 'happy', draw: { ...base(), pose: 'sit', eyes: 'happy', mouth: 'open', cheeks: true, wag: wagFast } };
     }
+    if (dogSofa.phase) return sofaDogFrame(base);
+    if (vis && vis.kind === 'sofa' && !vis.leaving) { dogSofa.phase = 'go'; dogSofa.t = tick; return sofaDogFrame(base); }
     if (vis) {
+      if (vis.kind === 'sleep' && vis.phase === 'act') { dogS.x = HOME_X; dogS.facing = 1; return { act: 'sleep', draw: { ...base(), pose: 'lie', rest: true, eyes: 'closed', headDy: tick % 16 < 8 ? 0 : 1 } }; }
       if (!walkTo(HOME_X)) return { act: 'walk', draw: { ...base(), ...walkPose() } };
       dogS.facing = 1;
       const t = tick - vis.t;
@@ -1643,12 +1845,19 @@ function mountPets(root, api) {
         if (vis.kind === 'nap') return { act: t > 12 ? 'sleep' : 'lie', draw: { ...base(), pose: 'lie', rest: t > 12, eyes: t > 12 ? 'closed' : 'happy', headDy: tick % 16 < 8 ? 0 : 1, wag: 0 } };
         return { act: vis.kind === 'rub' ? 'petted' : 'sit', draw: { ...base(), pose: 'sit', eyes: 'happy', mouth: 'pant', cheeks: true, wag: wagFast, headDy: tick % 4 < 2 ? 0 : 1 } };
       }
+      if (vis.kind === 'sleep') return { act: 'sit', draw: { ...base(), pose: 'lie', eyes: 'half', headDy: 1, wag: 0 } };
       return { act: 'sit', draw: { ...base(), pose: 'sit', eyes: blinking('dog', now) ? 'closed' : 'open', wag: vis.phase === 'walk' ? wagFast : 0, ear: tick % 20 === 0 ? 'twitch' : undefined } };
     }
     if (asleep()) {
       if (!walkTo(HOME_X)) return { act: 'walk', draw: { ...base(), ...walkPose() } };
       dogS.facing = 1;
       return { act: 'sleep', draw: { ...base(), pose: 'lie', rest: true, eyes: 'closed', headDy: tick % 16 < 8 ? 0 : 1 } };
+    }
+    const e = exprOf('dog');
+    if (e) {
+      if (!walkTo(HOME_X)) return { act: 'walk', draw: { ...base(), ...walkPose() } };
+      dogS.facing = 1;
+      return { act: e.eyes === 'heart' ? 'love' : 'sit', draw: { ...base(), pose: 'sit', eyes: e.eyes, mouth: e.mouth, cheeks: e.eyes === 'heart', wag: e.eyes === 'heart' ? wagFast : 0, headDy: e.eyes === 'up' ? -1 : 0, ear: e.eyes === 'up' && tick % 10 === 0 ? 'twitch' : undefined } };
     }
     if (hungry('dog')) {
       if (!walkTo(HOME_X)) return { act: 'walk', draw: { ...base(), ...walkPose() } };
@@ -1684,7 +1893,7 @@ function mountPets(root, api) {
       case 'chase':
         return { act: 'chase', draw: { ...base(), pose: 'stand', facing: Math.floor(kk / 6) % 2 ? -1 : 1, jump: kk % 6 < 2 ? -1 : 0, eyes: 'happy', mouth: 'open', wag: wagFast, step: [0, 1, 0, -1][Math.floor(kk / 2) % 4] } };
       case 'lie':
-        return { act: 'lie', draw: { ...base(), pose: 'lie', eyes: blink, headDy: tick % 32 < 16 ? 0 : 1, wag: kk % 20 < 4 ? wagFast : 0 } };
+        return { act: 'lie', draw: { ...base(), pose: 'lie', eyes: kk % 40 < 20 ? 'happy' : blink, headDy: tick % 32 < 16 ? 0 : 1, wag: kk % 20 < 4 ? wagFast : 0 } };
       case 'nap':
         return { act: 'nap', draw: { ...base(), pose: 'lie', rest: true, eyes: 'closed', headDy: tick % 16 < 8 ? 0 : 1 } };
       case 'window':
@@ -1708,10 +1917,36 @@ function mountPets(root, api) {
         return { act: 'sit', draw: { ...sitBase, eyes: blink, wag: tick % 24 < 6 ? wagFast : 0, headDy: tick % 32 < 16 ? 0 : 1, ear: tick % 50 === 0 ? 'twitch' : undefined } };
     }
   }
+  // 一起坐沙发：小狗走到沙发前 → 跳上去 → 背对我们看窗外 → 小猫走了它也跳下来走回窝
+  function sofaDogFrame(base) {
+    const sd = sofaDog(), standX = sd.x - L.dog.x - 10;
+    const ds = dogSofa, t = tick - ds.t;
+    if (ds.phase === 'go') {
+      if (walkTo(standX)) { ds.phase = 'hop'; ds.t = tick; }
+      return { act: 'walk', draw: { ...base(), ...walkPose() } };
+    }
+    if (ds.phase === 'hop') { if (t >= 7) { ds.phase = 'sit'; ds.t = tick; } return { act: 'hop', draw: null }; }
+    if (ds.phase === 'sit') {
+      if (!vis || vis.leaving) { ds.phase = 'down'; ds.t = tick; }
+      return { act: 'sofa', draw: null };
+    }
+    if (ds.phase === 'down') { if (t >= 6) { ds.phase = 'home'; ds.t = tick; dogS.x = standX; } return { act: 'hop', draw: null }; }
+    if (walkTo(HOME_X)) { ds.phase = null; dogIdle.until = 0; }
+    return { act: 'walk', draw: { ...base(), ...walkPose() } };
+  }
+  function drawDogSofa(act) {
+    const sd = sofaDog(), ds = dogSofa, t = tick - ds.t;
+    if (act === 'sofa') { drawMap(DOG_BACK[Math.floor(tick / 5) % 3 === 0 ? 'back1' : 'back0'], DBP, sd.x, sd.y + (tick % 32 < 16 ? 0 : 1), false); return; }
+    // 跳上 / 跳下：背影沿弧线移动
+    const fromX = sd.x - 2, fromY = groundY() - DOG_BACK.back0.length;
+    const p = Math.min(1, (t + 1) / (ds.phase === 'hop' ? 7 : 6));
+    const q = ds.phase === 'hop' ? arc(p, fromX, fromY, sd.x, sd.y, 6) : arc(p, sd.x, sd.y, fromX, fromY, 4);
+    drawMap(DOG_BACK.back0, DBP, q.x, q.y, false);
+  }
   function drawDogDecor(act) {
     if (act === 'sleep' || act === 'nap') dog.zzz(dogS.x, tick + 8);
     if (act === 'happy') dog.hearts(dogS.x, tick);
-    if (act === 'petted' && tick % 6 < 4) dog.hearts(dogS.x, tick);
+    if ((act === 'love' || act === 'petted') && tick % 6 < 4) dog.hearts(dogS.x, tick);
     if (act === 'curious') dog.curious(dogS.x, tick);
     if (act === 'sneeze') dog.sneeze(dogS.x);
   }
@@ -1720,11 +1955,14 @@ function mountPets(root, api) {
   function resize() {
     const r = root.getBoundingClientRect();
     if (!r.width || !r.height) return false;
-    dpr = window.devicePixelRatio || 1;
+    dpr = Math.max(1, Math.round(window.devicePixelRatio || 1));
     k = r.width >= 700 ? 4 : 3;
     const W = Math.max(90, Math.floor(r.width / k)), H = Math.max(120, Math.floor(r.height / k));
     if (!L || L.W !== W || L.H !== H) L = layoutFor(W, H);
-    canvas.width = W * k * dpr; canvas.height = H * k * dpr;
+    const unit = k * dpr;
+    N = unit % 3 === 0 ? 3 : unit % 2 === 0 ? 2 : 1;
+    buf.width = W; buf.height = H; up.width = W * N; up.height = H * N; img2 = null;
+    canvas.width = W * unit; canvas.height = H * unit;
     canvas.style.width = W * k + 'px'; canvas.style.height = H * k + 'px';
     offX = Math.floor((r.width - W * k) / 2); offY = Math.floor(r.height - H * k);
     canvas.style.left = offX + 'px'; canvas.style.top = offY + 'px';
@@ -1736,39 +1974,97 @@ function mountPets(root, api) {
     const b = L.board, p = g2css(b.x + 6, b.y + 5);
     Object.assign(boardEl.style, { left: p.x + 'px', top: p.y + 'px', width: (b.w - 11) * k + 'px', height: (b.h - 10) * k + 'px' });
   }
+  // Scale3x / Scale2x（AdvMAME）：只在斜边上补小格，直线和色块原样放大
+  let img2 = null;
+  function upscale() {
+    const W = L.W, H = L.H;
+    if (N === 1) { uctx.clearRect(0, 0, up.width, up.height); uctx.drawImage(buf, 0, 0); return; }
+    const src = new Uint32Array(ctx.getImageData(0, 0, W, H).data.buffer);
+    if (!img2) img2 = uctx.createImageData(W * N, H * N);
+    const dst = new Uint32Array(img2.data.buffer), DW2 = W * N;
+    for (let y = 0; y < H; y++) {
+      const ym = y > 0 ? y - 1 : y, yp = y < H - 1 ? y + 1 : y;
+      for (let x = 0; x < W; x++) {
+        const xm = x > 0 ? x - 1 : x, xp = x < W - 1 ? x + 1 : x;
+        const B = src[ym * W + x], D2 = src[y * W + xm], E = src[y * W + x], F = src[y * W + xp], Hh = src[yp * W + x];
+        if (N === 2) {
+          const o = y * 2 * DW2 + x * 2;
+          if (B !== Hh && D2 !== F) {
+            dst[o] = D2 === B ? D2 : E; dst[o + 1] = B === F ? F : E;
+            dst[o + DW2] = D2 === Hh ? D2 : E; dst[o + DW2 + 1] = Hh === F ? F : E;
+          } else dst[o] = dst[o + 1] = dst[o + DW2] = dst[o + DW2 + 1] = E;
+          continue;
+        }
+        const o = y * 3 * DW2 + x * 3, o2 = o + DW2, o3 = o2 + DW2;
+        if (B !== Hh && D2 !== F) {
+          const A = src[ym * W + xm], Cc = src[ym * W + xp], G2 = src[yp * W + xm], I = src[yp * W + xp];
+          dst[o] = D2 === B ? D2 : E;
+          dst[o + 1] = (D2 === B && E !== Cc) || (B === F && E !== A) ? B : E;
+          dst[o + 2] = B === F ? F : E;
+          dst[o2] = (D2 === B && E !== G2) || (D2 === Hh && E !== A) ? D2 : E;
+          dst[o2 + 1] = E;
+          dst[o2 + 2] = (B === F && E !== I) || (Hh === F && E !== Cc) ? F : E;
+          dst[o3] = D2 === Hh ? D2 : E;
+          dst[o3 + 1] = (D2 === Hh && E !== I) || (Hh === F && E !== G2) ? Hh : E;
+          dst[o3 + 2] = Hh === F ? F : E;
+        } else {
+          dst[o] = dst[o + 1] = dst[o + 2] = dst[o2] = dst[o2 + 1] = dst[o2 + 2] = dst[o3] = dst[o3 + 1] = dst[o3 + 2] = E;
+        }
+      }
+    }
+    uctx.putImageData(img2, 0, 0);
+  }
+  function chatter(env) {
+    nextChat = tick + Math.round(rand(22, 45) * FPS);
+    if (hungry('cat') || hungry('dog')) { talk([hungry('cat') ? ['cat', '肚子咕咕叫…'] : ['dog', '饭饭呢…'], hungry('dog') ? ['dog', '我也饿了…'] : ['cat', '有人在吗？']]); return; }
+    const r = pick([['love', 2], ['thinkCat', 1.6], ['thinkDog', 1.6], ['weather', 1], ['chat', 1]]);
+    if (r === 'love') { dogIdle.action = 'watch'; dogIdle.until = Date.now() + 11000; catIdle.action = 'sit'; catIdle.until = Date.now() + 11000; talk(LOVE, true); }
+    else if (r === 'thinkCat') { catIdle.action = 'sit'; catIdle.until = Date.now() + 4500; talk(THINK.cat, true); }
+    else if (r === 'thinkDog') { dogIdle.action = 'watch'; dogIdle.until = Date.now() + 4500; talk(THINK.dog, true); }
+    else if (r === 'weather') talk(WEATHER_LINES[weatherKey(env)]);
+    else talk(pick([[[['dog', '汪！'], ['cat', '喵～']], 1], [[['cat', '今天也要开开心心'], ['dog', '嗯嗯！']], 1], [[['dog', '妈妈们什么时候回来？'], ['cat', '快了快了']], 1]]));
+  }
   function frame() {
     if (!root.offsetWidth) return;            // 不在宠物页就不画
     if (!L && !resize()) return;
     const now = Date.now();
-    const env = currentEnv();
-    if (env.weather !== lastWeather) { if (lastWeather !== null || Math.random() < 0.6) talk(WEATHER_LINES[env.weather === 'sunny' && env.period === 'night' ? 'night' : env.weather] || [], lastWeather !== null); lastWeather = env.weather; }
-    // 小猫要不要下来：两只都醒着、没在吃饭、没饿
-    const busy = tick - feed.cat < EAT_TICKS + FULL_TICKS || feed.dog || tick - petStart.cat < PET_TICKS || tick - petStart.dog < PET_TICKS;
+    envNow = currentEnv();
+    const env = envNow;
+    if (env.sleepy !== lastSleepy) { lastSleepy = env.sleepy; renderBoard(); }
+    if (weatherKey(env) !== lastWeather) { if (lastWeather !== null && !env.sleepy) talk(WEATHER_LINES[weatherKey(env)], true); lastWeather = weatherKey(env); }
+    // 半夜 12 点到早上 8 点：小猫下来，和小狗挤在一起睡
+    if (env.sleepy && (!vis || vis.kind !== 'sleep')) { const first = tick < 4; vis = null; dogSofa.phase = null; popFor = null; popEl.hidden = true; startVisit('sleep', first); }
+    const busy = tick - feed.cat < EAT_TICKS + FULL_TICKS || feed.dog || tick - petStart.cat < PET_TICKS || tick - petStart.dog < PET_TICKS || sayQueue.length || dogSofa.phase;
     if (!vis && !busy && !env.sleepy && !hungry('cat') && !hungry('dog') && !popFor && tick >= nextVisit) startVisit();
-    if (vis && (env.sleepy && vis.kind !== 'nap')) { /* 半夜了就回去睡 */ }
+    if (!vis && !busy && !env.sleepy && !popFor && tick >= nextChat) chatter(env);
     updateVisit();
-    if (!vis && !busy && tick % (FPS * 45) === FPS * 20) {
-      if (hungry('cat') || hungry('dog')) talk([hungry('cat') ? ['cat', '肚子咕咕叫…'] : ['dog', '饭饭呢…'], hungry('dog') ? ['dog', '我也饿了…'] : ['cat', '有人在吗？']]);
-      else if (!env.sleepy) talk(pick([[WEATHER_LINES[env.weather === 'sunny' && env.period === 'night' ? 'night' : env.weather] || [], 1], [[['dog', '汪！'], ['cat', '喵～']], 1], [[['cat', '今天也要开开心心'], ['dog', '嗯嗯！']], 1], [[['dog', 'Cici 和 Mimi 什么时候回来？'], ['cat', '快了快了']], 1]]));
-    }
     const df = dogFrame(now);
-    lastDogPose = df.draw.pose;
+    lastDogPose = df.draw ? df.draw.pose : 'sofa';
     const cm = catMode();
-    const s = k * dpr;
-    ctx.setTransform(s, 0, 0, s, 0, 0);
+
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, L.W, L.H);
     home.draw(L, tick, env);
-    // 狗：本地坐标 x=0 在 L.dog.x，地面在本地 y=DOG_Y+31
-    ctx.setTransform(s, 0, 0, s, L.dog.x * s, (L.dog.y - DOG_Y) * s);
-    dog.draw(df.draw);
-    drawDogDecor(df.act);
-    // 猫：本地 (0,0) 在 L.cat
-    if (vis) { ctx.setTransform(s, 0, 0, s, 0, 0); drawVisitCat(); }
+    if (df.draw) {
+      ctx.setTransform(1, 0, 0, 1, L.dog.x, L.dog.y - DOG_Y);
+      dog.draw(df.draw);
+      drawDogDecor(df.act);
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+    } else drawDogSofa(df.act);
+    if (vis) drawVisitCat();
     else {
-      ctx.setTransform(s, 0, 0, s, (L.cat.x - CAT_X) * s, (L.cat.y - CAT_Y) * s);
+      ctx.setTransform(1, 0, 0, 1, L.cat.x - CAT_X, L.cat.y - CAT_Y);
       drawCat(cm, now, { dogHappy: df.act === 'happy' || df.act === 'petted' });
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
     }
-    if (env.weather === 'storm') { const t2 = tick % 44; if (t2 < 2 || (t2 > 3 && t2 < 5)) { ctx.setTransform(s, 0, 0, s, 0, 0); ctx.fillStyle = 'rgba(255,255,240,0.13)'; ctx.fillRect(0, 0, L.W, L.H); } }
+    if (env.period === 'night') { ctx.fillStyle = env.sleepy ? 'rgba(30,22,80,0.26)' : 'rgba(40,30,90,0.18)'; ctx.fillRect(0, 0, L.W, L.H); }
+    home.glow(L, env);
+    if (env.weather === 'storm') { const t2 = tick % 44; if (t2 < 2 || (t2 > 3 && t2 < 5)) { ctx.fillStyle = 'rgba(255,255,240,0.13)'; ctx.fillRect(0, 0, L.W, L.H); } }
+    upscale();
+    mctx.imageSmoothingEnabled = false;
+    mctx.setTransform(1, 0, 0, 1, 0, 0);
+    mctx.clearRect(0, 0, canvas.width, canvas.height);
+    mctx.drawImage(up, 0, 0, canvas.width, canvas.height);
     updateBubbles();
     tick++;
   }
@@ -1782,10 +2078,12 @@ function mountPets(root, api) {
   // ================= 点一下 → 浮窗 =================
   function hit(cx, cy) {
     const gx = (cx - offX) / k, gy = (cy - offY) / k;
-    if (vis) { if (gx >= vis.x && gx <= vis.x + 30 && gy >= vis.y - 2 && gy <= vis.y + 21) return 'cat'; }
-    else { const c = L.cat; if (gx >= c.x + 4 && gx <= c.x + 28 && gy >= c.y && gy <= c.y + 32) return 'cat'; }
-    const d = L.dog, dx = d.x + dogS.x; if (gx >= dx + 6 && gx <= dx + 44 && gy >= d.y - 2 && gy <= d.y + 32) return 'dog';
     const w = L.win; if (gx >= w.x && gx <= w.x + w.w && gy >= w.y && gy <= w.y + w.h) return 'window';
+    if (vis && vis.kind === 'sofa' && vis.phase === 'act') { const s = sofaCat(); if (gx >= s.x + 4 && gx <= s.x + 28 && gy >= s.y && gy <= s.y + 32) return 'cat'; }
+    else if (vis) { if (gx >= vis.x && gx <= vis.x + SIDE_W && gy >= vis.y && gy <= vis.y + 24) return 'cat'; }
+    else { const c = L.cat; if (gx >= c.x + 4 && gx <= c.x + 28 && gy >= c.y && gy <= c.y + 32) return 'cat'; }
+    if (dogOnSofa()) { const s = sofaDog(); if (gx >= s.x && gx <= s.x + 28 && gy >= s.y && gy <= s.y + 33) return 'dog'; }
+    const d = L.dog, dx = d.x + dogS.x; if (gx >= dx + 6 && gx <= dx + 46 && gy >= d.y - 2 && gy <= d.y + 32) return 'dog';
     return null;
   }
   const esc = (t) => String(t).replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
@@ -1801,15 +2099,14 @@ function mountPets(root, api) {
       <p class="pr-mood">${mood(p)}</p>
       <div class="pr-btns"><button type="button" data-do="feed" ${p.full >= 95 ? 'disabled' : ''}>${p.full >= 95 ? '吃饱啦' : '喂饭'}</button><button type="button" data-do="pet">摸摸</button><button type="button" data-do="close">关闭</button></div>`;
     popEl.hidden = false;
-    // 浮窗放在它头顶上方；放不下就放在下面
-    const a = popFor === 'cat' ? (vis ? { x: vis.x + 15, top: vis.y, bottom: vis.y + 21 } : { x: L.cat.x + 16, top: L.cat.y + 2, bottom: L.cat.y + 32 }) : { x: L.dog.x + dogS.x + 26, top: L.dog.y + 2, bottom: L.dog.y + 31 };
+    const h = headPos(popFor);
     const rw = root.clientWidth, pw = Math.min(260, rw - 24);
     popEl.style.width = pw + 'px';
     const ph = popEl.offsetHeight;
-    const c = g2css(a.x, a.top);
-    let left = Math.max(12, Math.min(rw - pw - 12, c.x - pw / 2));
-    let top = c.y - ph - 10;
-    if (top < 12) top = g2css(0, a.bottom).y + 10;
+    const c = g2css(h.x, h.y);
+    const left = Math.max(12, Math.min(rw - pw - 12, c.x - pw / 2));
+    let top = c.y - ph - 14;
+    if (top < 12) top = c.y + 40 * (k / 3) + 10;
     popEl.style.left = left + 'px'; popEl.style.top = top + 'px';
   }
   function renderBoard() {
@@ -1818,18 +2115,20 @@ function mountPets(root, api) {
     const ago = (ts) => { const m = Math.round((Date.now() - ts) / 6e4); return m < 1 ? '刚刚' : m < 60 ? `${m}分钟前` : m < 1440 ? `${Math.round(m / 60)}小时前` : `${Math.round(m / 1440)}天前`; };
     const warn = ['cat', 'dog'].filter((w) => s[w].full < 30).map((w) => `${esc(s[w].name)}饿了`).join('，');
     const lines = (s.log || []).slice(0, L && L.wide ? 5 : 3).map((l) => `<p>${esc(l.who || '')} ${W[l.act] || ''}${esc((s[l.pet] || {}).name || '')}<span> ${ago(l.ts)}</span></p>`).join('');
-    boardEl.innerHTML = `<h4>${warn ? `<em>${warn}，快喂饭！</em>` : '今日记录'}</h4>${lines || '<p>还没有人喂过它们</p>'}`;
+    const title = envNow.sleepy ? '晚安，宝宝们在睡觉 zzz' : warn ? `<em>${warn}，快喂饭！</em>` : '今日记录';
+    boardEl.innerHTML = `<h4>${title}</h4>${lines || '<p>还没有人喂过它们</p>'}`;
   }
   function play(who, act) {
-    if (who === 'cat' && vis) { vis = null; nextVisit = tick + 60 * FPS; }
+    if (vis && (who === 'cat' || vis.kind === 'sofa')) { vis = null; dogSofa.phase = null; nextVisit = tick + 60 * FPS; }
     if (act === 'feed') { if (who === 'cat') feed.cat = tick; else feed.dog = { phase: 'go', t: tick }; }
     else petStart[who] = tick;
-    catIdle.until = 0; dogIdle.until = Infinity; dogIdle.until = 0;
-    const me = (api.me && api.me()) || '';
-    sayQueue = [];
-    if (act === 'feed') talk(who === 'cat' ? [['cat', `谢谢${me}！好好吃～`], ['dog', '我也要！']] : [['dog', '好吃！再来一碗！'], ['cat', `${me}偏心～`]], true);
+    catIdle.until = 0; dogIdle.until = 0;
+    const other = who === 'cat' ? 'dog' : 'cat';
+    if (act === 'feed') talk([[who, '谢谢妈妈！好好吃～'], [other, '妈妈偏心～', { eyes: 'meh', mouth: other === 'cat' ? 'pout' : 'flat' }]], true);
     else talk(who === 'cat' ? [['cat', '呼噜呼噜～']] : [['dog', '再摸摸嘛！']], true);
   }
+  const SLEEP_TALK = { cat: ['喵…小鱼干…', '呼…呼…', '（翻了个身）'], dog: ['汪…骨头…', '再睡五分钟…', '（尾巴动了一下）'] };
+  let lastSleepTap = -999;
   let press = null;
   root.addEventListener('pointerdown', (e) => { if (e.target === canvas) press = { x: e.clientX, y: e.clientY }; });
   root.addEventListener('pointerup', (e) => {
@@ -1840,13 +2139,22 @@ function mountPets(root, api) {
     const who = hit(e.clientX - r.left, e.clientY - r.top);
     if (who === 'window') {
       const order = ['sunny', 'cloudy', 'rain', 'snow', 'storm'];
-      const cur = currentEnv().weather;
-      weatherOverride = { w: order[(order.indexOf(cur) + 1) % order.length], until: Date.now() + 40e3 };
+      weatherOverride = { w: order[(order.indexOf(currentEnv().weather) + 1) % order.length], until: Date.now() + 40e3 };
+      return;
+    }
+    if (who && envNow.sleepy) {
+      // 睡觉时间：不弹喂饭/摸摸，只提示一下；连点会说梦话
+      popFor = null; popEl.hidden = true;
+      const again = tick - lastSleepTap < 6 * FPS; lastSleepTap = tick;
+      const list = SLEEP_TALK[who];
+      talk(again ? [[who, list[Math.floor(Math.random() * list.length)]]] : [['both', '嘘…宝宝们睡觉了 zzz']], true);
       return;
     }
     popFor = who; renderPop();
-    if (who) talk([[who, who === 'cat' ? pick([['喵？', 1], ['叫我吗？', 1]]) : pick([['汪！', 1], ['在这儿！', 1]])]], true);
-    if (who) happyStart[who] = tick - HAPPY_TICKS + 6;      // 点到它，它会轻轻蹦一下
+    if (who) {
+      if (!vis && !dogSofa.phase) happyStart[who] = tick - HAPPY_TICKS + 6;
+      talk([[who, who === 'cat' ? pick([['喵？', 1], ['叫我吗？', 1]]) : pick([['汪！', 1], ['在这儿！', 1]])]], true);
+    }
   });
   popEl.addEventListener('click', (e) => {
     const b = e.target.closest('[data-do]');
@@ -1868,8 +2176,11 @@ function mountPets(root, api) {
     refresh() { if (!L) resize(); if (L) { renderBoard(); if (popFor) renderPop(); } },
     close() { popFor = null; popEl.hidden = true; },
     play,
-    visit(kind) { if (L) startVisit(kind); },
+    visit(kind) { if (L) { vis = null; dogSofa.phase = null; startVisit(kind); } },
     weather(w) { weatherOverride = { w, until: Date.now() + 60e3 }; },
+    say(lines) { talk(lines, true); },
+    tick(n) { for (let i = 0; i < (n || 1); i++) frame(); },
   };
 }
+
 window.mountPets=mountPets;})();
