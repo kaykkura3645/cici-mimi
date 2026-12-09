@@ -1946,7 +1946,13 @@ function mountPets(root, api) {
   function drawDogDecor(act) {
     if (act === 'sleep' || act === 'nap') dog.zzz(dogS.x, tick + 8);
     if (act === 'happy') dog.hearts(dogS.x, tick);
-    if ((act === 'love' || act === 'petted') && tick % 6 < 4) dog.hearts(dogS.x, tick);
+    if (act === 'petted' && tick % 6 < 4) dog.hearts(dogS.x, tick);
+    if (act === 'love') {
+      // 花痴：头上冒粉色爱心（不是零食）
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      const hx = L.dog.x + dogS.x + 30, hy = L.dog.y - 4;
+      for (const [dx, ph] of [[0, 0], [7, 5], [-6, 9]]) { const t = (tick + ph) % 14; if (t < 11) heartAt(hx + dx + (t % 4 < 2 ? 0 : 1), hy - t); }
+    }
     if (act === 'curious') dog.curious(dogS.x, tick);
     if (act === 'sneeze') dog.sneeze(dogS.x);
   }
