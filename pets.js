@@ -1522,7 +1522,16 @@ function mountPets(root, api) {
       }
       case 'act': {
         if (vis.kind !== 'sofa') { vis.y = G; if (vis.kind !== 'rub' && vis.kind !== 'play') vis.x = catTarget(vis.kind); }   // 屏幕尺寸变了也贴着小狗
-        if (vis.kind === 'sleep') { if (!envNow.sleepy) { vis.phase = 'back'; vis.t = tick; talk([['dog', '早安～'], ['cat', '再睡五分钟…']], true); } return; }
+        if (vis.kind === 'sleep') {
+          if (!envNow.sleepy) {
+            vis.phase = 'back'; vis.t = tick;
+            // 早上 8 点自然醒才说早安；半夜被关掉睡眠模式叫醒，说别的
+            const morning = envNow.period === 'dawn' || envNow.period === 'morning';
+            talk(morning ? [['dog', '早安～'], ['cat', '再睡五分钟…']]
+              : pick([[[['dog', '咦？还不睡吗？'], ['cat', '那再陪你们玩一会儿～']], 1], [[['cat', '谁把我叫醒了…'], ['dog', '起来玩！起来玩！']], 1]]), true);
+          }
+          return;
+        }
         const dur = { boop: 28, rub: 36, play: 40, nap: 90, sofa: 260 }[vis.kind];
         const target = catTarget(vis.kind);
         if (vis.kind === 'rub') vis.x = target + [0, 1, 2, 3, 2, 1][Math.floor(t / 2) % 6];
