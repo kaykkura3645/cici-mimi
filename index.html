@@ -93,6 +93,7 @@ h2{font-family:var(--px);font-weight:400;font-size:28px;line-height:1.1;margin:0
       <ul class="setlist">
         <li><button type="button" data-go="nav"><b>1</b><span>菜单顺序<em>哪 4 个放在底部，其余放进「更多」</em></span><i aria-hidden="true">›</i></button></li>
         <li><button type="button" data-go="imp"><b>2</b><span>导入旧数据<em>从 claude.ai 旧版导出的内容</em></span><i aria-hidden="true">›</i></button></li>
+        <li><button type="button" id="sleepTgl" role="switch" aria-checked="true"><b>3</b><span>宠物睡眠模式<em id="sleepSub">晚上 12 点到早上 8 点，小猫小狗一起睡觉</em></span><i class="tgl" aria-hidden="true"></i></button></li>
       </ul>
       <div class="mrow"><button type="button" class="btn" id="outBtn">退出登录</button><span class="sp"></span><button type="button" class="btn go" data-close>关闭</button></div>
     </section>
@@ -168,6 +169,10 @@ h2{font-family:var(--px);font-weight:400;font-size:28px;line-height:1.1;margin:0
 .setlist span{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}
 .setlist em{font-style:normal;font-size:12px;color:var(--mute)}
 .setlist i{font-style:normal;font-size:20px;color:var(--mute)}
+.setlist .tgl{flex:none;position:relative;width:48px;height:26px;border:3px solid var(--ink);background:var(--soft)}
+.setlist .tgl::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;background:var(--mute)}
+.setlist [aria-checked=true] .tgl{background:#4f8a5a}
+.setlist [aria-checked=true] .tgl::after{left:24px;background:var(--bg)}
 .setbar{display:flex;margin:-4px 0 -6px}
 .setback{border:0;background:none;padding:6px 0;min-height:40px;font:inherit;font-size:16px;color:var(--acc);cursor:pointer}
 .navord{list-style:none;margin:8px 0 14px;padding:0;border:3px solid var(--ink)}
@@ -811,7 +816,8 @@ const lvHour=()=>+new Intl.DateTimeFormat("en-US",{hour:"numeric",hourCycle:"h23
 function petEnv(){const h=lvHour();const period=h>=5&&h<8?"dawn":h>=8&&h<12?"morning":h>=12&&h<17?"afternoon":h>=17&&h<19?"dusk":"night";
   let c="";try{const pl=getPlace("lv");const d=pl&&pl.days&&pl.days.find(x=>x.date===tzDay(new Date(),pl.tz));c=d?String(d.c):""}catch(e){}
   const weather=/雷/.test(c)?"storm":/雪/.test(c)?"snow":/雨/.test(c)?"rain":/阴|云|雾/.test(c)?"cloudy":"sunny";
-  return{period,weather,sleepy:h<8}}
+  let sleepOn=true;try{sleepOn=localStorage.getItem("hub.petsleep")!=="off"}catch(e){}
+  return{period,weather,sleepy:sleepOn&&h<8}}
 let PETS=null;
 function renderPets(){if(location.hash!=="#pets")return;
   if(!PETS&&window.mountPets){PETS=window.mountPets($("petRoot"),{
@@ -1128,7 +1134,9 @@ function renderNavOrd(){
   $("navOrd").innerHTML=navOrder.map((v,i)=>`<li class="${i===4?"cut":""}">${navIcon(v)}<span>${NAV_NAME[v]}${i===4?' <em>↓ 下面在「更多」里</em>':""}</span><button type="button" data-up="${i}" ${i===0?"disabled":""} aria-label="往上">↑</button><button type="button" data-dn="${i}" ${i===navOrder.length-1?"disabled":""} aria-label="往下">↓</button></li>`).join("")}
 $("navOrd").addEventListener("click",e=>{const u=e.target.closest("[data-up]"),d=e.target.closest("[data-dn]");const i=u?+u.dataset.up:d?+d.dataset.dn:-1;if(i<0)return;const j=u?i-1:i+1;if(j<0||j>=navOrder.length)return;[navOrder[i],navOrder[j]]=[navOrder[j],navOrder[i]];try{localStorage.setItem("hub.navorder",JSON.stringify(navOrder))}catch(x){}renderNavOrd();applyNav()});
 function setPage(p){document.querySelectorAll("#setDlg .setpg").forEach(x=>x.hidden=x.dataset.pg!==p);if(p==="nav")renderNavOrd();if(p==="imp")$("setMsg").textContent="";}
-async function openSettings(){closeMore();setPage("main");$("setDlg").hidden=false;try{const be=await window.FBReady;$("setWho").textContent="登录中："+be.email}catch(e){}}
+function renderSleepTgl(){let on=true;try{on=localStorage.getItem("hub.petsleep")!=="off"}catch(e){}$("sleepTgl").setAttribute("aria-checked",on?"true":"false");$("sleepSub").textContent=on?"开着：晚上 12 点到早上 8 点，小猫小狗一起睡觉":"关着：晚上也醒着，可以看它们平时的互动（只在这台设备上）"}
+$("sleepTgl").addEventListener("click",()=>{let on=true;try{on=localStorage.getItem("hub.petsleep")!=="off";localStorage.setItem("hub.petsleep",on?"off":"on")}catch(e){}renderSleepTgl()});
+async function openSettings(){closeMore();setPage("main");renderSleepTgl();$("setDlg").hidden=false;try{const be=await window.FBReady;$("setWho").textContent="登录中："+be.email}catch(e){}}
 $("setDlg").addEventListener("click",e=>{const g=e.target.closest("[data-go]");if(g){setPage(g.dataset.go);return}if(e.target.closest("[data-close]")||e.target===$("setDlg"))$("setDlg").hidden=true});
 $("navSet").addEventListener("click",openSettings);
 applyNav();
