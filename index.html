@@ -119,7 +119,13 @@ h2{font-family:var(--px);font-weight:400;font-size:28px;line-height:1.1;margin:0
 <style>
 .app{display:grid;grid-template-columns:210px minmax(0,1fr);min-height:100svh}
 .nav{position:sticky;top:0;height:100svh;padding-top:calc(22px + env(safe-area-inset-top,0px))!important;background:var(--ink);color:var(--bg);display:flex;flex-direction:column;padding:22px 14px;gap:6px}
-.nav .logo{font-family:var(--px);font-size:12px;line-height:1.6;padding:0 8px 18px;color:#ffc94a}
+.nav .logo{display:flex;align-items:center;gap:10px;padding:0 6px 18px;font-family:var(--px)}
+.nav .logo img{width:44px;height:44px;image-rendering:pixelated;border:3px solid var(--bg);box-shadow:3px 3px 0 var(--acc);flex:none}
+.nav .logo .lt{display:flex;font-size:28px;line-height:1}
+.nav .logo i{font-style:normal;display:inline-block;animation:lhop 1.6s steps(1) infinite;text-shadow:2px 2px 0 light-dark(#000,#d9c3a5)}
+.nav .logo i:nth-child(odd){color:light-dark(#ff8fab,#e2456a)}.nav .logo i:nth-child(even){color:light-dark(#ffc94a,#8a5434)}
+.nav .logo i:nth-child(2){animation-delay:.2s}.nav .logo i:nth-child(3){animation-delay:.4s}.nav .logo i:nth-child(4){animation-delay:.6s}
+@keyframes lhop{0%,100%{transform:none}12%{transform:translateY(-4px)}24%{transform:none}}
 .nav a{display:flex;align-items:center;gap:12px;min-height:48px;padding:6px 10px;color:inherit;text-decoration:none;font-family:var(--px);font-size:20px;border:3px solid transparent}
 .nav a[aria-current=page]{background:var(--bg);color:var(--ink);border-color:var(--bg);box-shadow:4px 4px 0 var(--acc)}
 .nav a[aria-current=page]::before{content:"";position:absolute;margin-left:-22px;border:6px solid transparent;border-left-color:var(--acc)}
@@ -154,7 +160,7 @@ h2{font-family:var(--px);font-weight:400;font-size:28px;line-height:1.1;margin:0
 </style>
 <div class="app">
 <nav class="nav" aria-label="切换">
-  <div class="logo">CICI &amp;<br>MIMI</div>
+  <div class="logo" aria-label="咪西咪西"><img src="icons/icon-192.png" alt=""><span class="lt" aria-hidden="true"><i>咪</i><i>西</i><i>咪</i><i>西</i></span></div>
   <a href="#weather" data-v="weather"><svg viewBox="0 0 12 12" shape-rendering="crispEdges"><rect x="5" y="0" width="2" height="2" fill="#ffc94a"/><rect x="5" y="10" width="2" height="2" fill="#ffc94a"/><rect x="0" y="5" width="2" height="2" fill="#ffc94a"/><rect x="10" y="5" width="2" height="2" fill="#ffc94a"/><rect x="3" y="3" width="6" height="6" fill="#ffc94a"/></svg>天气</a>
   <a href="#shop" data-v="shop"><svg viewBox="0 0 12 12" shape-rendering="crispEdges"><rect x="3" y="1" width="1" height="4" fill="#ffc94a"/><rect x="8" y="1" width="1" height="4" fill="#ffc94a"/><rect x="3" y="1" width="6" height="1" fill="#ffc94a"/><rect x="1" y="4" width="10" height="2" fill="#e4572e"/><rect x="2" y="6" width="8" height="5" fill="#e4572e"/><rect x="4" y="7" width="1" height="3" fill="#ffb59e"/><rect x="7" y="7" width="1" height="3" fill="#ffb59e"/></svg>采购</a>
   <a href="#todo" data-v="todo"><svg viewBox="0 0 12 12" shape-rendering="crispEdges"><rect x="1" y="1" width="10" height="10" fill="#f6e9d4"/><rect x="2" y="3" width="2" height="2" fill="#4f8a5a"/><rect x="5" y="3" width="5" height="1" fill="#2b1d2f"/><rect x="2" y="7" width="2" height="2" fill="#e4572e"/><rect x="5" y="7" width="5" height="1" fill="#2b1d2f"/></svg>待办</a>
@@ -262,7 +268,7 @@ h2{font-family:var(--px);font-weight:400;font-size:28px;line-height:1.1;margin:0
   <h2 id="hM">巴萨</h2>
   <p class="sub">接下来的比赛和最近的赛果，时间是拉斯维加斯时间</p>
   <div id="nextUp"></div>
-  <div class="fxseg" role="group" aria-label="比赛"><button type="button" data-fx="up" aria-pressed="true">Upcoming</button><button type="button" data-fx="past" aria-pressed="false">Results</button></div>
+  <div class="fxseg" role="group" aria-label="比赛"><button type="button" data-fx="up" aria-pressed="true">赛程</button><button type="button" data-fx="past" aria-pressed="false">赛果</button></div>
   <ul class="fx" id="fx"></ul>
   <div class="pitch" aria-hidden="true"><svg id="team" shape-rendering="crispEdges" preserveAspectRatio="xMidYMax meet"></svg></div>
 </section>
