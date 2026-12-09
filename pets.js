@@ -1996,7 +1996,7 @@ function mountPets(root, api) {
   // 睡觉时关灯：整个房间压暗，小蘑菇夜灯照亮它们俩周围一圈（一圈圈的像素光），窗外的夜空和地上的月光留着
   function nightShade() {
     const W = L.W, H = L.H, id = ctx.getImageData(0, 0, W, H), d = id.data;
-    const lx = L.dog.x + 68, ly = L.dog.y + 24, rx = L.wide ? 90 : 82, ry = 42;
+    const lx = L.dog.x + 81, ly = L.dog.y + 24, rx = L.wide ? 94 : 86, ry = 44;   // 圆心就是蘑菇灯的灯罩
     const w = L.win, fy = L.floorY;
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
       const q = Math.hypot((x - lx) / rx, (y - ly) / ry);
