@@ -1,0 +1,1008 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-title" content="Cici &amp; Mimi">
+<meta name="theme-color" content="#2b1d2f">
+<title>Cici &amp; Mimi</title>
+<meta name="description" content="Cici 和 Mimi 的像素风小 App：天气、采购、待办、去哪吃、巴萨、身体、书写。">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<script>window.FBReady=new Promise(r=>{window.__fbResolve=r});</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Press+Start+2P&display=swap">
+<style>
+/* VOICE everyday, cozy and personal, a little playful
+   IDEA a retro game's menu screen: item list on the left, one panel open at a time
+   PICTURE pixel window scene of the chosen city; a pixel pitch with chibi players for football
+   COLOUR warm sand ground, plum ink, coral accent, sky teal; plum night in dark
+   TYPE DotGothic16 / Press Start 2P for headings and numbers, system sans for reading
+   LAYOUT laptop: sticky left menu + one view; phone: bottom tab bar + one view */
+:root{color-scheme:light dark;--bg:light-dark(#f7ecd8,#1c1626);--card:light-dark(#fffaf0,#271f35);--ink:light-dark(#2b1d2f,#f6e9d4);--mute:light-dark(#6e5a66,#b9a8b8);--sh:light-dark(#2b1d2f,#0c0912);--acc:#e4572e;--sky:light-dark(#2f8f9d,#5cc3cf);--blau:#a50044;--grana:#1d4fa0;--soft:light-dark(#efdfc4,#352a46)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;overflow-x:clip}
+.num{font-family:"Press Start 2P",monospace;letter-spacing:0}
+.box{background:var(--card);border:3px solid var(--ink);box-shadow:5px 5px 0 var(--sh);padding:18px}
+button,input,textarea{font:inherit;color:inherit}
+.btn{min-height:44px;padding:8px 16px;background:var(--card);border:3px solid var(--ink);box-shadow:3px 3px 0 var(--sh);cursor:pointer;font-family:"DotGothic16",system-ui,sans-serif;font-size:16px}
+.btn:active{transform:translate(3px,3px);box-shadow:0 0 0 var(--sh)}
+.btn.go{background:var(--acc);color:#fff8ef}
+.btn:focus-visible,.chip:focus-visible,.nav a:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px dashed var(--acc);outline-offset:3px}
+.chip{min-height:44px;padding:6px 12px;border:2px solid var(--ink);background:transparent;cursor:pointer;font-size:15px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+input[type=text],textarea{width:100%;font-size:16px;padding:10px 12px;background:var(--bg);border:3px solid var(--ink);border-radius:0}
+h2{font-family:"DotGothic16",system-ui,sans-serif;font-weight:400;font-size:28px;line-height:1.1;margin:0 0 4px}
+.sub{color:var(--mute);font-size:14px;margin:0 0 14px}
+.nw{white-space:nowrap}
+:root{--pat:light-dark(#ead4ae,#2c2340)}
+.wall{position:fixed;inset:0;z-index:-1;background:var(--pat);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14' shape-rendering='crispEdges'%3E%3Cpath d='M2 1h1v1h-1zM1 2h1v1h-1zM2 2h1v1h-1zM3 2h1v1h-1zM2 3h1v1h-1zM8 8h1v1h-1zM9 8h1v1h-1zM11 8h1v1h-1zM12 8h1v1h-1zM8 9h1v1h-1zM9 9h1v1h-1zM10 9h1v1h-1zM11 9h1v1h-1zM12 9h1v1h-1zM9 10h1v1h-1zM10 10h1v1h-1zM11 10h1v1h-1zM10 11h1v1h-1zM12 3h1v1h-1zM4 11h1v1h-1zM9 1h1v1h-1z'/%3E%3C/svg%3E") 0 0/56px 56px repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14' shape-rendering='crispEdges'%3E%3Cpath d='M2 1h1v1h-1zM1 2h1v1h-1zM2 2h1v1h-1zM3 2h1v1h-1zM2 3h1v1h-1zM8 8h1v1h-1zM9 8h1v1h-1zM11 8h1v1h-1zM12 8h1v1h-1zM8 9h1v1h-1zM9 9h1v1h-1zM10 9h1v1h-1zM11 9h1v1h-1zM12 9h1v1h-1zM9 10h1v1h-1zM10 10h1v1h-1zM11 10h1v1h-1zM10 11h1v1h-1zM12 3h1v1h-1zM4 11h1v1h-1zM9 1h1v1h-1z'/%3E%3C/svg%3E") 0 0/56px 56px repeat}
+.box.view::before,.wx::before{content:"";display:block;height:12px;margin:-18px -18px 16px;background:repeating-linear-gradient(90deg,var(--tone) 0 12px,color-mix(in srgb,var(--tone) 65%,#fff) 12px 24px);border-bottom:3px solid var(--ink)}
+.wx{--tone:#5cc3cf}#v-barca{--tone:#a50044}#v-body{--tone:#e4572e}#v-journal{--tone:#5cc3cf}#v-eat{--tone:#ffc94a}#v-todo{--tone:#8b6bd6}#v-shop{--tone:#4f8a5a}
+@keyframes hop{50%{transform:translateY(-2px)}}
+.hop{animation:hop 1.2s steps(1) infinite}
+.empty{font-size:14px;color:var(--mute);padding:10px 0 0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wall" aria-hidden="true"></div>
+<style>
+.gear{padding:0;min-height:32px;font-size:13px;color:var(--mute);text-decoration:none}
+.login{position:fixed;inset:0;z-index:60;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:calc(20px + env(safe-area-inset-top,0px)) 16px 20px;overflow:auto}
+.login[hidden]{display:none}
+.lbox{width:min(400px,100%);display:flex;flex-direction:column;gap:12px}
+.lbox img{width:112px;height:112px;image-rendering:pixelated;align-self:center;border:3px solid var(--ink);box-shadow:4px 4px 0 var(--sh)}
+.lbox h1{font-family:"DotGothic16",system-ui,sans-serif;font-weight:400;font-size:34px;margin:6px 0 0;text-align:center}
+.lbox .sub{text-align:center}
+.lbox label{display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--mute)}
+.lbox input{width:100%;font-size:16px;padding:10px 12px;background:var(--card);border:3px solid var(--ink);border-radius:0;color:var(--ink)}
+.lmsg{min-height:1.4em;font-size:14px;color:var(--acc);white-space:pre-wrap}
+.lrow{display:flex;gap:8px;flex-wrap:wrap}
+.lrow .btn{flex:1}
+#impText{width:100%;min-height:120px;font-size:13px;font-family:monospace}
+</style>
+<div class="login" id="login" hidden>
+  <div class="lbox">
+    <img src="icons/icon-192.png" alt="">
+    <h1>Cici &amp; Mimi</h1>
+    <p class="sub">用你们的 Gmail 登录，两个人的数据会同步</p>
+    <label>邮箱<input type="email" id="lEmail" autocomplete="username" inputmode="email" placeholder="biubiukay@gmail.com"></label>
+    <label>密码<input type="password" id="lPass" autocomplete="current-password" placeholder="至少 6 位"></label>
+    <div class="lrow"><button type="button" class="btn go" id="lIn">登录</button></div>
+    <div class="lrow"><button type="button" class="btn" id="lUp">第一次用：设置密码</button><button type="button" class="btn" id="lForgot">忘记密码</button></div>
+    <p class="lmsg" id="lMsg"></p>
+  </div>
+</div>
+<div class="mdl" id="setDlg" hidden role="dialog" aria-modal="true" aria-labelledby="setT">
+  <div class="box mbox">
+    <h2 id="setT">设置</h2>
+    <p class="sub" id="setWho" style="margin:0"></p>
+    <label>导入旧数据（从 claude.ai 旧版「导出全部数据」复制来的内容）<textarea id="impText" placeholder="粘贴到这里"></textarea></label>
+    <div class="mrow"><button type="button" class="btn" id="impBtn">导入</button><span class="sp"></span><button type="button" class="btn" id="outBtn">退出登录</button><button type="button" class="btn go" id="setClose">关闭</button></div>
+    <p class="lmsg" id="setMsg"></p>
+  </div>
+</div>
+<style>
+.nmb{border:0;background:none;padding:8px 0;text-align:left;font:inherit;font-size:17px;color:inherit;cursor:pointer;min-height:44px}
+.nmb:hover{text-decoration:underline dotted}
+.ined{display:flex;gap:6px;align-items:center;padding:4px 0;min-width:0}
+.ined input{flex:1;min-width:0;font-size:16px;padding:6px 8px;border:2px solid var(--acc);background:var(--bg);color:var(--ink);border-radius:0}
+.ined .more{flex:none;min-height:36px;border:2px dashed var(--ink);background:transparent;color:var(--ink);font-size:13px;padding:0 8px;cursor:pointer}
+.mdl{position:fixed;inset:0;z-index:50;background:rgba(20,14,28,.55);display:flex;align-items:center;justify-content:center;padding:16px}
+.mdl[hidden]{display:none}
+.mbox{width:min(420px,100%);display:flex;flex-direction:column;gap:12px}
+.mbox label{display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--mute)}
+.mbox select{width:100%}
+.mrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.mrow .sp{flex:1}
+</style>
+<div class="mdl" id="mdl" hidden role="dialog" aria-modal="true" aria-labelledby="mT">
+  <div class="box mbox">
+    <h2 id="mT">编辑</h2>
+    <label>名字<input type="text" id="mName" maxlength="80"></label>
+    <label><span id="mSelL">超市</span><select id="mSel"></select></label>
+    <div class="mrow"><button type="button" class="chip" id="mWk" aria-pressed="false">↻ 每周</button></div>
+    <div class="mrow"><button type="button" class="btn" id="mDel">删掉</button><span class="sp"></span><button type="button" class="btn" id="mCancel">取消</button><button type="button" class="btn go" id="mOk">保存</button></div>
+  </div>
+</div>
+
+<style>
+.app{display:grid;grid-template-columns:210px minmax(0,1fr);min-height:100svh}
+.nav{position:sticky;top:0;height:100svh;padding-top:calc(22px + env(safe-area-inset-top,0px))!important;background:var(--ink);color:var(--bg);display:flex;flex-direction:column;padding:22px 14px;gap:6px}
+.nav .logo{font-family:"Press Start 2P",monospace;font-size:13px;line-height:1.6;padding:0 8px 18px;color:#ffc94a}
+.nav a{display:flex;align-items:center;gap:12px;min-height:48px;padding:6px 10px;color:inherit;text-decoration:none;font-family:"DotGothic16",system-ui,sans-serif;font-size:18px;border:3px solid transparent}
+.nav a[aria-current=page]{background:var(--bg);color:var(--ink);border-color:var(--bg);box-shadow:4px 4px 0 var(--acc)}
+.nav a[aria-current=page]::before{content:"";position:absolute;margin-left:-22px;border:6px solid transparent;border-left-color:var(--acc)}
+.nav svg{width:24px;height:24px;flex:none;image-rendering:pixelated}
+.nav .store{margin-top:auto;font-size:12px;opacity:.75;padding:0 8px}
+.main{padding:calc(22px + env(safe-area-inset-top,0px)) max(16px,3.5vw) 48px;max-width:1100px;width:100%}
+.top{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 20px;margin-bottom:18px}
+.top{position:relative}
+.pet{display:flex;align-items:flex-end;gap:8px;border:0;background:none;cursor:pointer;padding:0;margin-left:auto}
+.pet svg{width:156px;height:78px;overflow:visible}
+.bubble{position:relative;width:15em;min-height:calc(2.6em + 18px);display:flex;align-items:center;gap:0;background:var(--card);border:3px solid var(--ink);box-shadow:3px 3px 0 var(--sh);padding:6px 10px;font-family:"DotGothic16",system-ui,sans-serif;font-size:15px;line-height:1.3;margin-bottom:26px;text-align:left}
+.bubble::after{content:"";position:absolute;right:-12px;bottom:6px;border:6px solid transparent;border-left-color:var(--ink)}
+@keyframes jump{0%,100%{transform:none}50%{transform:translateY(-8px)}}
+@keyframes jump2{50%{transform:translateY(-4px)}}
+.pet.j svg{animation:jump .3s steps(2) 2}
+.bubble .who{display:inline-block;width:10px;height:10px;margin-right:6px;border:2px solid var(--ink);vertical-align:0}
+.bubble .who.s{background:#ef4b5f}.bubble .who.c{background:#8a5434}
+@media(max-width:600px){.pet svg{width:116px;height:58px}.bubble{font-size:14px;width:11.5em;margin-bottom:18px}}
+.top h1{font-family:"DotGothic16",system-ui,sans-serif;font-weight:400;font-size:clamp(30px,4.4vw,44px);line-height:1.05;margin:0}
+.top .d{font-size:16px;color:var(--mute)}
+.view[hidden]{display:none}
+@media(max-width:760px){
+ .app{grid-template-columns:minmax(0,1fr)}
+ .nav{position:fixed;top:auto;bottom:0;left:0;right:0;height:auto;flex-direction:row;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));gap:2px;z-index:20;border-top:3px solid var(--acc)}
+ .nav .logo,.nav .store{display:none}
+ .nav a{flex:1 1 0;flex-direction:column;gap:2px;font-size:12px;padding:6px 0;min-height:56px;justify-content:center;white-space:nowrap}
+ .nav svg{width:22px;height:22px}
+ .nav a[aria-current=page]{box-shadow:none}
+ .nav a[aria-current=page]::before{display:none}
+ .main{padding-bottom:110px}
+}
+</style>
+<div class="app">
+<nav class="nav" aria-label="切换">
+  <div class="logo">CICI &amp;<br>MIMI</div>
+  <a href="#weather" data-v="weather"><svg viewBox="0 0 12 12" shape-rendering="crispEdges"><rect x="5" y="0" width="2" height="2" fill="#ffc94a"/><rect x="5" y="10" width="2" height="2" fill="#ffc94a"/><rect x="0" y="5" width="2" height="2" fill="#ffc94a"/><rect x="10" y="5" width="2" height="2" fill="#ffc94a"/><rect x="3" y="3" width="6" height="6" fill="#ffc94a"/></svg>天气</a>
+  <a href="#shop" data-v="shop"><svg viewBox="0 0 12 12" shape-rendering="crispEdges"><rect x="3" y="1" width="1" height="4" fill="#ffc94a"/><rect x="8" y="1" width="1" height="4" fill="#ffc94a"/><rect x="3" y="1" width="6" height="1" fill="#ffc94a"/><rect x="1" y="4" width="10" height="2" fill="#e4572e"/><rect x="2" y="6" width="8" height="5" fill="#e4572e"/><rect x="4" y="7" width="1" height="3" fill="#ffb59e"/><rect x="7" y="7" width="1" height="3" fill="#ffb59e"/></svg>采购</a>
+  <a href="#todo" data-v="todo"><svg viewBox="0 0 12 12" shape-rendering="crispEdges"><rect x="1" y="1" width="10" height="10" fill="#f6e9d4"/><rect x="2" y="3" width="2" height="2" fill="#4f8a5a"/><rect x="5" y="3" width="5" height="1" fill="#2b1d2f"/><rect x="2" y="7" width="2" height="2" fill="#e4572e"/><rect x="5" y="7" width="5" height="1" fill="#2b1d2f"/></svg>待办</a>
+  <a href="#eat" data-v="eat"><svg viewBox="0 0 12 12" shape-rendering="crispEdges"><rect x="1" y="5" width="10" height="2" fill="#f6e9d4"/><rect x="2" y="7" width="8" height="2" fill="#f6e9d4"/><rect x="3" y="9" width="6" height="1" fill="#f6e9d4"/><rect x="7" y="0" width="1" height="5" fill="#ffc94a"/><rect x="9" y="0" width="1" height="5" fill="#ffc94a"/><rect x="3" y="3" width="3" height="2" fill="#e4572e"/></svg>去哪吃</a>
+  <a href="#barca" data-v="barca"><svg viewBox="0 0 12 12" shape-rendering="crispEdges"><rect x="3" y="1" width="6" height="10" fill="#fff"/><rect x="1" y="3" width="10" height="6" fill="#fff"/><rect x="4" y="4" width="4" height="4" fill="#1c1626"/><rect x="5" y="1" width="2" height="2" fill="#1c1626"/><rect x="1" y="5" width="2" height="2" fill="#1c1626"/><rect x="9" y="5" width="2" height="2" fill="#1c1626"/><rect x="5" y="9" width="2" height="2" fill="#1c1626"/></svg>巴萨</a>
+  <a href="#body" data-v="body"><svg viewBox="0 0 12 12" shape-rendering="crispEdges"><rect x="1" y="2" width="4" height="4" fill="#e4572e"/><rect x="7" y="2" width="4" height="4" fill="#e4572e"/><rect x="0" y="3" width="12" height="4" fill="#e4572e"/><rect x="1" y="7" width="10" height="1" fill="#e4572e"/><rect x="2" y="8" width="8" height="1" fill="#e4572e"/><rect x="3" y="9" width="6" height="1" fill="#e4572e"/><rect x="5" y="10" width="2" height="1" fill="#e4572e"/></svg>身体</a>
+  <a href="#journal" data-v="journal"><svg viewBox="0 0 12 12" shape-rendering="crispEdges"><rect x="1" y="1" width="10" height="10" fill="#f6e9d4"/><rect x="3" y="3" width="6" height="1" fill="#2b1d2f"/><rect x="3" y="5" width="6" height="1" fill="#2b1d2f"/><rect x="3" y="7" width="4" height="1" fill="#2b1d2f"/><rect x="1" y="1" width="1" height="10" fill="#5cc3cf"/></svg>书写</a>
+  <div class="store" id="store">正在连接存储…</div>
+</nav>
+<div class="main">
+<header class="top">
+  <div>
+  <h1 id="greet">晚上好，Cici</h1>
+  <div class="d" id="today">今天</div>
+  <button type="button" class="lk gear" id="gearBtn" aria-label="设置">⚙ 设置</button>
+  </div>
+  <button type="button" class="pet" id="pet" aria-label="草莓和巧克力，点一下击掌"><span class="bubble" id="bubble">今天辛苦啦</span><svg id="petSvg" viewBox="0 0 62 31" shape-rendering="crispEdges"></svg></button>
+</header>
+
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:22px;align-items:stretch}
+.win{position:relative;border:8px solid #6b4430;outline:3px solid var(--ink);box-shadow:8px 8px 0 var(--sh);background:#14112b;min-height:340px;overflow:hidden}
+.win::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:8px;margin-left:-4px;background:#6b4430;box-shadow:0 0 0 2px #3c2418}
+.win svg{position:absolute;inset:0;width:100%;height:100%}
+.win .props{position:absolute;inset:auto auto 10px auto;height:48px;width:48px;z-index:3}
+.win .props.pl{left:7%}.win .props.mg{right:7%;width:42px}
+@media(max-width:600px){.win .props{height:36px;width:36px}.win .props.mg{width:32px}}
+@keyframes steam{0%{transform:translateY(0);opacity:.9}100%{transform:translateY(-3px);opacity:0}}
+.steam{animation:steam 1.4s steps(3) infinite}
+.sill{position:absolute;left:-8px;right:-8px;bottom:-8px;height:18px;background:#8a5a3c;border-top:3px solid #3c2418;z-index:2}
+.wx{display:flex;flex-direction:column;gap:16px}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:3px solid var(--ink)}
+.seg button{white-space:nowrap;padding:0 4px;min-height:44px;border:0;background:transparent;cursor:pointer;font-family:"DotGothic16",system-ui,sans-serif;font-size:17px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.wx .big{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.wx .t{font-family:"Press Start 2P",monospace;font-size:clamp(36px,6vw,54px);line-height:1}
+.wx .c{font-family:"DotGothic16",system-ui,sans-serif;font-size:20px}
+.clock{font-size:14px;color:var(--mute)}
+.days{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.day{border:2px solid var(--ink);padding:8px 4px;text-align:center;background:var(--bg)}
+.day.on{background:var(--sky);color:#fff;border-color:var(--sky)}
+.day b{display:block;font-weight:400;font-family:"DotGothic16",system-ui,sans-serif}
+.day .num{font-size:11px;display:block;margin-top:6px}
+.day .lo{opacity:.75}
+.day small{display:block;font-size:12px;margin-top:4px;line-height:1.2}
+.src{font-size:13px;color:var(--mute);margin:0}
+@keyframes fall{to{transform:translateY(100px)}}
+@keyframes blink{0%,60%{opacity:1}61%,100%{opacity:.25}}
+.rain{animation:fall .9s steps(6) infinite}
+.tw{animation:blink 2.4s steps(1) infinite}
+@media(max-width:980px){.hero{grid-template-columns:minmax(0,1fr)}.win{min-height:240px}}
+</style>
+<section class="view" id="v-weather" aria-label="天气">
+  <div class="hero">
+    <div class="win" role="img" id="winLbl" aria-label="窗外">
+      <svg id="scene" shape-rendering="crispEdges" preserveAspectRatio="xMidYMax slice"></svg>
+      <div class="sill"></div>
+      <svg class="props pl" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="4" y="8" width="10" height="8" fill="#c8643c"/><rect x="3" y="7" width="12" height="2" fill="#e07b4f"/><rect x="8" y="1" width="2" height="7" fill="#4f8a5a"/><rect x="5" y="3" width="3" height="2" fill="#4f8a5a"/><rect x="10" y="2" width="3" height="2" fill="#4f8a5a"/><rect x="5" y="2" width="1" height="1" fill="#4f8a5a"/><rect x="12" y="1" width="1" height="1" fill="#4f8a5a"/><rect x="8" y="0" width="2" height="1" fill="#ff8fb0"/></svg><svg class="props mg" viewBox="0 0 14 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="2" y="9" width="8" height="7" fill="#f6e9d4"/><rect x="2" y="9" width="8" height="1" fill="#fff"/><rect x="10" y="11" width="2" height="3" fill="#f6e9d4"/><rect x="3" y="11" width="6" height="1" fill="#e4572e"/><rect class="steam" x="4" y="4" width="1" height="3" fill="#ffffffaa"/><rect class="steam" style="animation-delay:.6s" x="7" y="3" width="1" height="3" fill="#ffffffaa"/></svg>
+    </div>
+    <div class="box wx">
+      <div class="seg" role="group" aria-label="城市"><button type="button" data-p="lv" aria-pressed="true">拉斯维加斯</button><button type="button" data-p="sh" aria-pressed="false">上海</button><button type="button" data-p="gz" aria-pressed="false">广州</button></div>
+      <div>
+        <h2 id="wxTitle">明天</h2>
+        <div class="clock" id="wxClock"></div>
+        <div class="big" style="margin-top:8px"><span class="t num" id="wxT">13°C</span><span class="c" id="wxC"></span></div>
+        <p class="sub" id="wxNote" style="margin:8px 0 0"></p>
+      </div>
+      <div class="days" id="days"></div>
+      <p class="src" id="wxSrc"></p>
+    </div>
+  </div>
+</section>
+
+<style>
+.next{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center;padding:16px;margin-bottom:16px;background:linear-gradient(90deg,var(--blau) 0 50%,var(--grana) 50% 100%);color:#fff;border:3px solid var(--ink)}
+.next .cd{font-family:"Press Start 2P",monospace;font-size:clamp(18px,3vw,26px);line-height:1.2;text-align:center;background:rgba(0,0,0,.35);padding:12px 14px}
+.next .cd small{display:block;font-size:11px;margin-top:6px;font-family:"DotGothic16",system-ui,sans-serif}
+.next .who{font-family:"DotGothic16",system-ui,sans-serif;font-size:24px;line-height:1.2}
+.next .meta{font-size:15px;opacity:.92}
+.fx{list-style:none;margin:0;padding:0}
+.fx li{display:grid;grid-template-columns:8.4em minmax(0,1fr) auto;gap:10px;padding:10px 0;border-top:2px dotted color-mix(in srgb,var(--ink) 35%,transparent);align-items:baseline}
+.fx .w{font-size:14px;color:var(--mute);white-space:nowrap}
+.fx .tag{font-size:13px;padding:1px 6px;border:2px solid var(--ink);white-space:nowrap}
+.fx .tag.h{background:var(--grana);color:#fff;border-color:var(--grana)}
+.fx .tag.r{background:var(--soft)}
+@media(max-width:600px){.fx li{grid-template-columns:minmax(0,1fr) auto;gap:2px 10px}.fx li>.w:first-child{grid-column:1/-1}}
+.fx .sc{font-family:"Press Start 2P",monospace;font-size:12px}
+.pitch{position:relative;margin:20px -18px -18px;height:170px;border-top:3px solid var(--ink);background:repeating-linear-gradient(90deg,#3f9a4a 0 32px,#4aaa55 32px 64px);overflow:hidden}
+.pitch::before{content:"";position:absolute;left:0;right:0;top:38px;height:3px;background:#e9f5e4;opacity:.8}
+.pitch svg{position:absolute;inset:0;width:100%;height:100%}
+@keyframes hop{50%{transform:translateY(-2px)}}
+.hop{animation:hop 1.2s steps(1) infinite}
+</style>
+<section class="view box" id="v-barca" aria-labelledby="hM" hidden>
+  <h2 id="hM">巴萨</h2>
+  <p class="sub">接下来的比赛和最近的赛果，时间是拉斯维加斯时间</p>
+  <div id="nextUp"></div>
+  <ul class="fx" id="fx"></ul>
+  <div class="pitch" aria-hidden="true"><svg id="team" shape-rendering="crispEdges" preserveAspectRatio="xMidYMax meet"></svg></div>
+</section>
+
+<style>
+.lv{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:4px;margin:6px 0 4px}
+.lv button{height:44px;border:2px solid var(--ink);background:var(--bg);cursor:pointer;font-family:"Press Start 2P",monospace;font-size:10px;padding:0}
+.lvh{display:flex;justify-content:space-between;font-size:13px;color:var(--mute)}
+.areas{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+.row{display:flex;gap:10px;margin-top:10px;flex-wrap:wrap}
+.row input{flex:1 1 200px}
+.strip{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:3px;margin:18px 0 6px}
+.strip i{aspect-ratio:1;border:2px solid var(--ink);background:var(--bg);display:block}
+.striph{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);gap:8px}
+.logs{list-style:none;margin:10px 0 0;padding:0}
+.logs li{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-top:2px dotted color-mix(in srgb,var(--ink) 35%,transparent)}
+.logs .av{width:28px;height:28px}
+.logs .lvl{font-family:"Press Start 2P",monospace;font-size:12px;color:#fff;padding:6px 7px;min-width:34px;text-align:center}
+.logs .x{border:0;background:none;cursor:pointer;color:var(--mute);min-width:44px;min-height:44px;font-size:14px}
+</style>
+<section class="view box" id="v-body" aria-labelledby="hB" hidden>
+  <h2 id="hB">身体</h2>
+  <p class="sub">哪里不舒服、几分，十秒记完</p>
+  <div class="who2" id="bWho" role="group" aria-label="记谁的"></div>
+  <div class="lv" id="lv" role="group" aria-label="疼痛程度 0 到 10"></div>
+  <div class="lvh"><span>0 没感觉</span><span>5 影响做事</span><span>10 受不了</span></div>
+  <div class="areas" id="areas" role="group" aria-label="部位"></div>
+  <div class="row"><input type="text" id="bNote" placeholder="补一句：什么时候开始、做了什么" maxlength="200"><button class="btn go" id="bSave">记一笔</button></div>
+  <div class="strip" id="strip" aria-label="最近 14 天"></div>
+  <div class="striph"><span>14 天前</span><span>每格是当天最高分</span><span>今天</span></div>
+  <ul class="logs" id="bLogs"></ul>
+</section>
+
+<style>
+.prompt{font-family:"DotGothic16",system-ui,sans-serif;font-size:20px;line-height:1.35;margin:0 0 14px;padding:10px 12px;background:var(--soft);border-left:6px solid var(--acc)}
+.who2{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}
+.who2 button{display:flex;align-items:center;gap:8px;min-height:48px;padding:4px 14px 4px 8px;border:3px solid var(--ink);background:var(--bg);cursor:pointer;font-family:"DotGothic16",system-ui,sans-serif;font-size:18px}
+.who2 button[aria-pressed=true]{background:var(--ink);color:var(--bg);box-shadow:3px 3px 0 var(--acc)}
+.av{width:28px;height:28px;flex:none;display:block}
+#jText{min-height:120px;resize:vertical;line-height:1.6}
+.moods{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}
+.jbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px}
+.jbar .sub{margin:0}
+@keyframes stamp{0%{transform:scale(1.6) rotate(-8deg);opacity:0}60%{transform:scale(.95) rotate(-8deg);opacity:1}100%{transform:scale(1) rotate(-8deg)}}
+.stamp{display:inline-block;font-family:"DotGothic16",system-ui,sans-serif;color:var(--acc);border:3px solid var(--acc);padding:2px 10px;transform:rotate(-8deg);animation:stamp .35s steps(4)}
+.cal2{margin-top:22px;border:3px solid var(--ink);background:var(--bg)}
+.cal2 .hd{display:flex;align-items:center;justify-content:space-between;padding:6px 8px;border-bottom:3px solid var(--ink);background:var(--soft)}
+.cal2 .hd b{font-family:"DotGothic16",system-ui,sans-serif;font-weight:400;font-size:18px}
+.cal2 .hd button{min-width:44px;min-height:40px;border:0;background:none;cursor:pointer;font-size:18px;color:var(--ink)}
+.cal2 .g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+.cal2 .wd{font-size:12px;color:var(--mute);text-align:center;padding:4px 0}
+.cal2 .d{position:relative;min-height:52px;border:0;border-top:1px dashed color-mix(in srgb,var(--ink) 25%,transparent);background:none;cursor:pointer;padding:3px 2px 2px;text-align:left;color:var(--ink);font-size:12px;display:flex;flex-direction:column}
+.cal2 .d:disabled{cursor:default;color:var(--mute)}
+.cal2 .d.out{visibility:hidden}
+.cal2 .d.today{box-shadow:inset 0 0 0 3px var(--acc)}
+.cal2 .d.sel{background:color-mix(in srgb,var(--acc) 16%,transparent)}
+.cal2 .d .st{display:flex;gap:1px;margin-top:auto;justify-content:center}
+.cal2 .d .st svg{width:20px;height:20px}
+.dpage{position:relative;margin-top:22px;padding:22px 18px 12px;border:3px solid var(--ink);background:var(--card);background-image:radial-gradient(color-mix(in srgb,var(--acc) 22%,transparent) 1px,transparent 1.5px);background-size:22px 22px}
+.dpage::before,.dpage::after{content:"";position:absolute;top:-12px;width:64px;height:20px;opacity:.9}
+.dpage::before{left:18px;transform:rotate(-6deg);background:repeating-linear-gradient(90deg,#ff9fb2 0 6px,#ffd0dc 6px 12px)}
+.dpage::after{right:18px;transform:rotate(5deg);background:repeating-linear-gradient(90deg,#8fdcc2 0 6px,#c9f2e4 6px 12px)}
+.dpage .deco{position:absolute;width:18px;height:18px;pointer-events:none}
+.dpage h3,.dpage .note,.dpage .empty{position:relative}
+.legend{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.legend .av{width:18px;height:18px}
+.dpage h3{margin:0 0 6px;font-family:"DotGothic16",system-ui,sans-serif;font-weight:400;font-size:19px}
+.note{display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:10px;padding:10px 0;border-top:2px dotted color-mix(in srgb,var(--ink) 30%,transparent)}
+.note .av{width:32px;height:32px}
+.note .t{white-space:pre-wrap;font-size:16px}
+.note .m{font-size:13px;color:var(--mute)}
+.note .x{border:0;background:none;cursor:pointer;color:var(--mute);min-width:44px;min-height:44px;font-size:14px;align-self:start}
+</style>
+<section class="view box" id="v-journal" aria-labelledby="hJ" hidden>
+  <h2 id="hJ">每日书写</h2>
+  <p class="sub">Cici 和 Mimi 的日记本 · 写完点「贴进今天」才算存好</p>
+  <p class="prompt" id="jPrompt"></p>
+  <div class="who2" id="jWho" role="group" aria-label="谁在写"></div>
+  <label for="jText" class="sub" style="display:block;margin:0 0 6px" id="jLabel">写下来</label>
+  <textarea id="jText" placeholder="想到什么写什么，不用写完整。"></textarea>
+  <div class="moods" id="moods" role="group" aria-label="现在的状态"></div>
+  <div class="jbar"><span class="sub" id="jSaved">草稿会自动留在这台设备上</span><button class="btn go" id="jSave">贴进今天</button></div>
+  <div class="cal2"><div class="hd"><button type="button" id="cPrev" aria-label="上个月">‹</button><b id="cTitle"></b><button type="button" id="cNext" aria-label="下个月">›</button></div><div class="g" id="cGrid"></div></div>
+  <div class="striph" style="margin-top:6px"><span class="legend" id="jLegend">小草莓 = Cici 写过 · 小可可 = Mimi 写过</span><span id="streak">连续 0 天</span></div>
+  <div class="dpage" id="dPage"></div>
+</section>
+
+<style>
+.pick{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center;padding:16px;background:var(--soft);border:3px solid var(--ink)}
+.pick svg{width:72px;height:72px}
+.pick .nm2{font-family:"DotGothic16",system-ui,sans-serif;font-size:clamp(24px,4vw,32px);line-height:1.1}
+.pick .st{font-size:14px;color:var(--mute);margin-top:4px}
+.pick .row{margin-top:10px}
+.btn.sm{min-height:40px;padding:4px 12px;font-size:15px}
+.tagb{font-size:12px;padding:1px 6px;border:2px solid var(--ink);white-space:nowrap;margin-left:6px;vertical-align:2px}
+.rl{list-style:none;margin:12px 0 0;padding:0}
+.rl li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px;align-items:center;padding:8px 0;border-top:2px dotted color-mix(in srgb,var(--ink) 35%,transparent)}
+.rl .meta{display:block;font-size:13px;color:var(--mute)}
+.rl li.on .nm{color:var(--acc)}
+select{font:inherit;font-size:16px;min-height:44px;padding:6px 8px;border:3px solid var(--ink);background:var(--bg);color:var(--ink);border-radius:0}
+</style>
+<section class="view box" id="v-eat" aria-labelledby="hE" hidden>
+  <h2 id="hE">这周去哪吃</h2>
+  <p class="sub" id="eWeek">从常去的店里摇一家，定了就点「就它了」</p>
+  <div class="pick" id="ePick"></div>
+  <div class="lbl">常去的店</div>
+  <div class="fil" id="eTags" role="group" aria-label="按类型看"></div>
+  <ul class="rl" id="eList"></ul>
+  <div class="lbl">加一家</div>
+  <div class="row" style="margin-top:0"><input type="text" id="eIn" placeholder="店名" maxlength="40" enterkeyhint="done"><select id="eTag" aria-label="类型"></select><button class="btn go" id="eAdd">加</button></div>
+  <p class="ai" id="eMsg"></p>
+</section>
+
+<style>
+.tdue{font-size:12px;padding:1px 6px;border:2px solid var(--ink);white-space:nowrap}
+.tdue.late{background:var(--acc);color:#fff;border-color:var(--acc)}
+.tdue.today{background:var(--sky);color:#fff;border-color:var(--sky)}
+.td .it{grid-template-columns:44px minmax(0,1fr) auto 44px auto}
+</style>
+<section class="view box td" id="v-todo" aria-labelledby="hT" hidden>
+  <h2 id="hT">本周待办</h2>
+  <p class="sub" id="tWeek">本周</p>
+  <div class="row" style="margin-top:0"><input type="text" id="tIn" placeholder="这周要办什么？" maxlength="80" enterkeyhint="done"><select id="tDay" aria-label="哪天"></select><button class="btn go" id="tAdd">加</button></div>
+  <div class="meter" aria-hidden="true"><i id="tBar"></i></div>
+  <div id="tList"></div>
+  <div class="sfoot"><span id="tProg"></span><button type="button" class="lk" id="tClear">清掉做完的</button></div>
+  <p class="ai" id="tMsg"></p>
+</section>
+
+<style>
+.meter{height:12px;border:3px solid var(--ink);background:var(--bg);margin:14px 0 2px}
+.stabs{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 6px}
+.stab{flex:none;display:flex;align-items:center;gap:6px;min-height:44px;padding:6px 12px;border:3px solid var(--ink);background:var(--bg);cursor:pointer;font-size:15px}
+.stab[aria-pressed=true]{background:var(--ink);color:var(--bg);box-shadow:3px 3px 0 var(--acc)}
+.stab i{width:10px;height:10px;display:block;border:2px solid currentColor}
+.stab b{font-family:"Press Start 2P",monospace;font-size:10px;font-weight:400;background:var(--acc);color:#fff;padding:3px 4px}
+.sfoot{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:4px 12px;font-size:14px;color:var(--mute);margin-top:12px;border-top:3px solid var(--ink);padding-top:4px}
+.meter i{display:block;height:100%;width:0;background:repeating-linear-gradient(90deg,#4f8a5a 0 8px,#6fae75 8px 16px);transition:width .3s steps(6)}
+.lk{border:0;background:none;color:var(--acc);cursor:pointer;font-size:14px;min-height:44px;padding:0 4px;text-decoration:underline}
+.lbl{font-size:13px;color:var(--mute);margin:14px 0 4px}
+.quick{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 8px}
+.quick .chip{flex:none}
+.quick .qadd{border-style:solid;min-width:44px;font-size:18px;padding:2px 12px}
+.quick .qx{border-color:var(--acc);color:var(--acc)}
+.quick .qin{flex:none;width:12em}
+.qlbl .lk{min-height:auto;font-size:13px}
+.quick .chip{min-height:36px;padding:2px 10px;font-size:14px;border-style:dashed}
+.fil{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 8px;margin-top:4px}
+.fil .chip{flex:none}
+.grp{margin-top:16px}
+.grp h3{display:flex;align-items:center;gap:8px;margin:0 0 4px;font-family:"DotGothic16",system-ui,sans-serif;font-weight:400;font-size:19px}
+.grp h3 i{width:14px;height:14px;display:block;border:2px solid var(--ink)}
+.grp h3 small{font-size:13px;color:var(--mute);font-family:inherit}
+.items{list-style:none;margin:0;padding:0}
+.it{display:grid;grid-template-columns:44px minmax(0,1fr) 44px auto;align-items:center;gap:6px;border-top:2px dotted color-mix(in srgb,var(--ink) 35%,transparent)}
+.ck{width:44px;height:44px;border:0;background:none;cursor:pointer;padding:8px}
+.ck span{display:block;width:26px;height:26px;border:3px solid var(--ink);background:var(--bg);font-family:"Press Start 2P",monospace;font-size:11px;line-height:20px;text-align:center;color:#fff}
+.done .ck span{background:#4f8a5a}
+.done .nm{text-decoration:line-through;color:var(--mute)}
+.nm{font-size:17px;padding:8px 0}
+.wk{width:44px;height:44px;border:0;background:transparent;cursor:pointer;font-size:18px;color:color-mix(in srgb,var(--mute) 60%,transparent);padding:0}
+.wk[aria-pressed=true]{color:var(--sky)}
+.wkhint{font-size:13px;color:var(--mute);margin:8px 0 0}
+.it .x{border:0;background:none;cursor:pointer;color:var(--mute);min-width:44px;min-height:44px;font-size:14px}
+.dish .need{margin-top:10px;min-height:40px;font-size:15px;padding:4px 12px}
+</style>
+<section class="view box" id="v-shop" aria-labelledby="hS" hidden>
+  <h2 id="hS">本周采购</h2>
+  <p class="sub" id="sWeek">本周</p>
+  <div class="stabs" id="sTabs" role="group" aria-label="超市"></div>
+  <div class="row" style="margin-top:12px"><input type="text" id="sIn" placeholder="要买什么？" maxlength="60" enterkeyhint="done"><button class="btn go" id="sAdd">加</button></div>
+  <div id="sQuickBox"></div>
+  <div class="meter" aria-hidden="true"><i id="sBar"></i></div>
+  <div id="sList"></div>
+  <div class="sfoot"><span id="sProg"></span><span><button type="button" class="lk" id="sCopy">复制没买的</button><button type="button" class="lk" id="sClear">清掉已买的</button></span></div>
+  <p class="ai" id="sMsg"></p>
+</section>
+<style>
+.yard{position:relative;height:96px;margin-top:28px;border-top:3px solid var(--ink)}
+.yard svg{position:absolute;inset:0;width:100%;height:100%}
+@keyframes walk{from{transform:translateX(-46px)}to{transform:translateX(var(--yw))}}
+.dog{animation:walk 32s steps(160) infinite}
+@keyframes la{0%,49%{opacity:1}50%,100%{opacity:0}}
+.fa{animation:la .4s steps(1) infinite}.fb{animation:la .4s steps(1) infinite reverse}
+</style>
+<div class="yard" aria-hidden="true"><svg id="yard" shape-rendering="crispEdges" preserveAspectRatio="xMinYMax slice"></svg></div>
+</div>
+</div>
+
+<script>
+{
+/* ---------- seed feed (Claude refreshes the shared copy in storage); temperatures in °C ---------- */
+const FEED0={updated:"2026-12-07T20:40:00-08:00",
+ places:[
+  {id:"lv",name:"拉斯维加斯",tz:"America/Los_Angeles",src:"FOX5 12/3–12/4 预报，由 °F 换算",note:"一周偏凉、干燥，北风断断续续",
+   days:[{date:"2026-12-07",hi:13,lo:3,c:"晴，偏凉"},{date:"2026-12-08",hi:13,lo:4,c:"晴，有风"},{date:"2026-12-09",hi:13,lo:3,c:"晴，有风"},{date:"2026-12-10",hi:15,lo:3,c:"晴，回暖一点"}]},
+  {id:"sh",name:"上海",tz:"Asia/Shanghai",src:"上海市气象服务中心 12/5 发布",note:"冷空气过境，接下来几天阴雨、湿冷",
+   days:[{date:"2026-12-07",hi:19,lo:16,c:"阴，阵雨或雷雨"},{date:"2026-12-08",hi:12,lo:10,c:"阴到多云，有小雨"},{date:"2026-12-09",hi:11,lo:9,c:"小雨转阴"},{date:"2026-12-10",hi:10,lo:7,c:"阴，短时小雨"}]},
+  {id:"gz",name:"广州",tz:"Asia/Shanghai",src:"广州市气象台 12/7 发布（新快报）",note:"强冷空气 9 日到，雨不停，接下来降温明显",days:[{date:"2026-12-07",hi:27,lo:23,c:"阴，有阵雨"},{date:"2026-12-08",hi:26,lo:22,c:"阴，中雷雨局部大雨"},{date:"2026-12-09",hi:23,lo:17,c:"阴到多云，有小雨"},{date:"2026-12-10",hi:18,lo:13,c:"阴，有中雨"}]}],
+ fixtures:[
+  {comp:"欧冠",a:"巴萨",b:"曼城",home:true,at:"2026-12-08T20:00:00Z"},
+  {comp:"西甲",a:"马拉加",b:"巴萨",home:false,at:"2026-12-12T17:30:00Z"},
+  {comp:"国王杯",a:"萨拉戈萨",b:"巴萨",home:false,at:"2026-12-15T20:00:00Z"},
+  {comp:"西甲",a:"巴萨",b:"皇家社会",home:true,at:"2026-12-19T20:00:00Z"},
+  {comp:"西甲",a:"西班牙人",b:"巴萨",home:false,at:"2027-01-02T20:00:00Z"}],
+ results:[
+  {comp:"西甲",txt:"巴萨 4–1 塞尔塔",at:"2026-12-05T20:00:00Z"},
+  {comp:"西甲",txt:"巴萨 2–1 马竞",at:"2026-12-02T20:30:00Z"},
+  {comp:"西甲",txt:"拉科鲁尼亚 1–5 巴萨",at:"2026-11-29T15:15:00Z"}]};
+
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $=id=>document.getElementById(id);
+const WD=["周日","周一","周二","周三","周四","周五","周六"];
+const pad=n=>String(n).padStart(2,"0");
+const dkey=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const now=new Date(), hr=now.getHours(), TODAY=dkey(now);
+const tmr=new Date(now);tmr.setDate(now.getDate()+1);
+const tzDay=(d,tz)=>new Intl.DateTimeFormat("en-CA",{timeZone:tz}).format(d);
+const tzHour=(d,tz)=>+new Intl.DateTimeFormat("en-US",{hour:"numeric",hourCycle:"h23",timeZone:tz}).format(d)%24;
+const fmtT=(d,tz="America/Los_Angeles")=>new Intl.DateTimeFormat("zh-CN",{hour:"numeric",minute:"2-digit",hour12:false,timeZone:tz}).format(d);
+const LV="America/Los_Angeles";
+const dayLabel=d=>{const k=tzDay(d,LV);if(k===tzDay(now,LV))return"今天";if(k===tzDay(tmr,LV))return"明天";const x=new Date(k+"T12:00:00");return `${x.getMonth()+1}/${x.getDate()} ${WD[x.getDay()]}`};
+
+$("greet").textContent=(hr<5?"夜深了":hr<11?"早上好":hr<14?"中午好":hr<18?"下午好":"晚上好")+"，Cici & Mimi";
+$("today").textContent=`${now.getMonth()+1} 月 ${now.getDate()} 日 · ${WD[now.getDay()]}`;
+
+
+/* ---------- cute bits: cat, dog, yard ---------- */
+const art=(rows,pal,ox=0,oy=0)=>{let o="";rows.forEach((r,y)=>[...r].forEach((c,x)=>{if(pal[c])o+=`<rect x="${ox+x}" y="${oy+y}" width="1" height="1" fill="${pal[c]}"/>`}));return o};
+const SCN={"sunny":[["................................S.............................","...............................PPP............................","............................S.PPPPP.S.........................","...............................PPP............................","................................P.............................","..............G...............................................","..............G.........S.......S.............................","........g.....g....g...SwS..............Skkkkkkkkkkkkk........",".........gg..g.g.gg.....S..............SwSMMMMMMMMMMMMk.......",".........kkggggggkk....................kSCCCCCCCECCCCCCk......",".......kkRRRGRRRGRRkk..................kCCCCCCCCECCCCCCCk.....","......kRRRRRRRRRRRRRRk.................kCCCCCCCCECCCCCCCk.....",".....kRLRsRRRRRRRRRsRRk................kCCCCCCCCECCCCCCCk.....","....kRLRRRRRRRRRRRRRRRRk...............kEEEEEEEEEEEEEEEEk.....","....kRLRRRRRRRRRRRRRRRRk............kk.kCCCCCCCCCCCCCCCCk.....","...kRRRRReeRRRRRRReeRRRRk.k........kCCkkCCCeeCCCCCCCeeCCk.....","...kRRsReRReRRRRReRReRsRkkR.........kCkkCCeCCeCCCCCeCCeCk.....","...kRRRRRRRRRRRRRRRRRRRRkkR..........kCkCCCCCCCCCCCCCCCCk.....","...kRRRRRRRRRRRRRRRRRRDDkRk...........kCCCCCCCCCCCCCCCCCk.....","...kRRRpppRRmmmmRRpppRDDRk.............kCpppCCmmmmCCpppCCk....","..kRkRRpppRRmttmRRpppsDkk..............kCpppCCmttmCCpppCkCk...",".kRkkRRRRRRRRmmRRRRRRDDk...............kCCCCCCCmmCCCCCCCkCk...",".kRk.kRRRRRRRRRRRRRRDDk................kCCCCCCCCCCCCCCCCkk....","..k...kRRRRRRRRRRRRDDk.................kFFFFFFFFFFFFFFFFk.....",".......kRRsRRRRRRRsDk..................kffffffffffffffffk.....","........kRRRRRRRRDDk...................knnnnnnnnnnnnnnnnk.....",".........kRRRRsRDDk.....................kffffffffffffffk......","..........kRRRRRDk.......................kkkkkkkkkkkkkk.......","...........kRRRDk...........................kk.....kk.........","............kkkk..............................................",".............................................................."],[".............................S..P..S..........................","...............................PPP............................","..............................PPPPP...........................","...............................PPP............................","................................P.............................","..............G..............S.....S..........................","..............G.........................S.....................","........g.....g....g....S..............SwSkkkkkkkkkkkk........",".........gg..g.g.gg....SwS..............SMMMMMMMMMMMMMk.......",".........kkggggggkk.....S..............kCCCCCCCCECCCCCCk......",".......kkRRRGRRRGRRkk..................kCCCCCCCCECCCCCCCk.....","......kRRRRRRRRRRRRRRk.................kCCCCCCCCECCCCCCCk.....",".....kRLRsRRRRRRRRRsRRk................kCCCCCCCCECCCCCCCk.....","....kRLRRRRRRRRRRRRRRRRk...............kEEEEEEEEEEEEEEEEk.....","....kRLRRRRRRRRRRRRRRRRk............kk.kCCCCCCCCCCCCCCCCk.....","...kRRRRReeRRRRRRReeRRRRk.k........kCCkkCCCeeCCCCCCCeeCCk.....","...kRRsReRReRRRRReRReRsRkkR.........kCkkCCeCCeCCCCCeCCeCk.....","...kRRRRRRRRRRRRRRRRRRRRkkR..........kCkCCCCCCCCCCCCCCCCk.....","...kRRRRRRRRRRRRRRRRRRDDkRk...........kCCCCCCCCCCCCCCCCCk.....","...kRRRpppRRmmmmRRpppRDDRk.............kCpppCCmmmmCCpppCCk....","..kRkRRpppRRmttmRRpppsDkk..............kCpppCCmttmCCpppCkCk...",".kRkkRRRRRRRRmmRRRRRRDDk...............kCCCCCCCmmCCCCCCCkCk...",".kRk.kRRRRRRRRRRRRRRDDk................kCCCCCCCCCCCCCCCCkk....","..k...kRRRRRRRRRRRRDDk.................kFFFFFFFFFFFFFFFFk.....",".......kRRsRRRRRRRsDk..................kffffffffffffffffk.....","........kRRRRRRRRDDk...................knnnnnnnnnnnnnnnnk.....",".........kRRRRsRDDk.....................kffffffffffffffk......","..........kRRRRRDk.......................kkkkkkkkkkkkkk.......","...........kRRRDk...........................kk.....kk.........","............kkkk..............................................",".............................................................."]],"sunny_w":[["................................S.............................","...............................PPP............................","............................S.PPPPP.S.........................","...............................PPP............................",".............kggk...............P...........kk0000kk..........","............k44k..........................kk77777777kk........","..........kk4444kk......S.......S........k799977777777k.......","........gk11111111kg...SwS..............S77777777777777k......",".......k133311111111k...S..............SwS89898989898989k.....","......k11111111111111k.................kS989898989898989k.....","......k11111111111111k.................kCCCCCCCCECCCCCCCk.....",".....k2323232323232323k................kCCCCCCCCECCCCCCCk.....",".....k2323232323232323k................kCCCCCCCCECCCCCCCk.....","....kRLRRRRRRRRRRRRRRRRk...............kEEEEEEEEEEEEEEEEk.....","....kRLRRRRRRRRRRRRRRRRk............kk.kCCCCCCCCCCCCCCCCk.....","...kRRRRReeRRRRRRReeRRRRk.k........kCCkkCCCeeCCCCCCCeeCCk.....","...kRRsReRReRRRRReRReRsRkkR.........kCkkCCeCCeCCCCCeCCeCk.....","...kRRRRRRRRRRRRRRRRRRRRkkR..........kCkCCCCCCCCCCCCCCCCk.....","...kRRRRRRRRRRRRRRRRRRDDkRk...........kCCCCCCCCCCCCCCCCCk.....","...kRRRpppRRmmmmRRpppRDDRk.............kCpppCCmmmmCCpppCCk....","..kRkRRpppRRmttmRRpppsDkk..............kCpppCCmttmCCpppCkCk...",".kRkkRRRRRRRRmmRRRRRRDDk...............kCCCCCCCmmCCCCCCCkCk...",".kRk.kR55655565556555Dk................kCCCCCCCCCCCCCCCCkk....","..k...kR565556555655Dk.................k!$$$!$$$!$$$!$$$k.....",".......kRRsRRRRRR55Dk..................k!$$$!$$$!$$$!$$$k.....","........kRRRRRRRR55k...................knn$$nnnnnnnnnnnnk.....",".........kRRRRsRD55k....................kf$$fffffffffffk......","..........kRRRRRD66k.....................k$$kkkkkkkkkkk.......","...........kRRRDkkk......................k!!kk.....kk.........","............kkkk..........................kk..................",".............................................................."],[".............................S..P..S..........................","...............................PPP............................","..............................PPPPP...........................","...............................PPP............................",".............kggk...............P...........kk0000kk..........","............k44k.............S.....S......kk77777777kk........","..........kk4444kk......................Sk799977777777k.......","........gk11111111kg....S..............SwS7777777777777k......",".......k133311111111k..SwS.............kS989898989898989k.....","......k11111111111111k..S..............k8989898989898989k.....","......k11111111111111k.................kCCCCCCCCECCCCCCCk.....",".....k2323232323232323k................kCCCCCCCCECCCCCCCk.....",".....k2323232323232323k................kCCCCCCCCECCCCCCCk.....","....kRLRRRRRRRRRRRRRRRRk...............kEEEEEEEEEEEEEEEEk.....","....kRLRRRRRRRRRRRRRRRRk............kk.kCCCCCCCCCCCCCCCCk.....","...kRRRRReeRRRRRRReeRRRRk.k........kCCkkCCCeeCCCCCCCeeCCk.....","...kRRsReRReRRRRReRReRsRkkR.........kCkkCCeCCeCCCCCeCCeCk.....","...kRRRRRRRRRRRRRRRRRRRRkkR..........kCkCCCCCCCCCCCCCCCCk.....","...kRRRRRRRRRRRRRRRRRRDDkRk...........kCCCCCCCCCCCCCCCCCk.....","...kRRRpppRRmmmmRRpppRDDRk.............kCpppCCmmmmCCpppCCk....","..kRkRRpppRRmttmRRpppsDkk..............kCpppCCmttmCCpppCkCk...",".kRkkRRRRRRRRmmRRRRRRDDk...............kCCCCCCCmmCCCCCCCkCk...",".kRk.kR55655565556555Dk................kCCCCCCCCCCCCCCCCkk....","..k...kR565556555655Dk.................k!$$$!$$$!$$$!$$$k.....",".......kRRsRRRRRR55Dk..................k!$$$!$$$!$$$!$$$k.....","........kRRRRRRRR55k...................knn$$nnnnnnnnnnnnk.....",".........kRRRRsRD55k....................kf$$fffffffffffk......","..........kRRRRRD66k.....................k$$kkkkkkkkkkk.......","...........kRRRDkkk......................k!!kk.....kk.........","............kkkk..........................kk..................",".............................................................."]],"rain":[["................................k.............................","...........................uUUUUuuuuUU........................",".......................UuuuuUUUUuuuuUUUUuu....................",".....b..............UUUUuuuuUUUUuuuuUUUUuuuuU.................",".....b...........uuuUUUUuuuuUUUUuuuuUUUUuuuuUUUU..............","...............UuuuuUUUUuuuuUUUUuuuuUUUUuuuuUUUUuu............","................kG..k...k...k...N...k...k...k...k.........b...","...........g.....g....g.........N.....kkkkkkkkkkkkk.......b...","............gg..g.g.gg..........N....MMMMMMMMMMMMMMk..........","............kkggggggkk..........N...kCCCCCCCCECCCCCCk.........","........b.kkRRRGRRRGRRkk........N...kCCCCCCCCECCCCCCCk........","........bkRReeRRRRRRReeRk.......N...kCCCeeCCCECCCeeCCk........","........kRLesReRRRRReRseRk......N...kCCeCCeCCECCeCCeCk........",".......kRLRRRRRRRRRRRRRRRRk.....N...kEEEEEEEEEEEEEEEEk..b.....",".......kRLRReeRRRRRRReeRRRk.....N...kCCCeeCCCCCCCeeCCk..b.....","......kRRRRewweRRRRRewweRRRk....N...kCCewweCCCCCewweCk........","......kRRsReweeRRRRReweeRsRk....Nk..kCCeweeCCCCCeweeCk........","......kRRRReeweRRRRReeweRRRk....NCkkkCCeeweCCCCCeeweCk........","......kRRRRReeRRRRRRReeRRDDkkk..NkCCCCCCeeCCCCCCCeeCCk........","......kRRRpppRRRmmRRRpppRDDRRR..N.NkkCpppCCCmmCCCpppCCk.......",".....kRkRRpppRRmttmRRpppsDkkkk..NN..kCpppCCmttmCCpppCkCk......","....kRkkRRRRRRRRmmRRRRRRDDk.........kCCCCCCCmmCCCCCCCkCk......","....kRk.kRRRRRRRRRRRRRRDDk..........kCCCCCCCCCCCCCCCCkk.......",".....k...kRRRRRRRRRRRRDDk...........kFFFFFFFFFFFFFFFFk........","..........kRRsRRRRRRRsDk............kffffffffffffffffk........","...........kRRRRRRRRDDk.............knnnnnnnnnnnnnnnnk........","............kRRRRsRDDk...............kffffffffffffffk.........",".............kRRRRRDk.................kkkkkkkkkkkkkk..........","..............kRRRDk.....................kk.....kk............","...............kkkk...........................................",".............................................................."],["................................k.............................","...........................uUUUUuuuuUU........................",".......................UuuuuUUUUuuuuUUUUuu....................","....................UUUUuuuuUUUUuuuuUUUUuuuuU...........b.....",".................uuuUUUUuuuuUUUUuuuuUUUUuuuuUUUU........b.....","...............UuuuuUUUUuuuuUUUUuuuuUUUUuuuuUUUUuu............",".....b..........kG..k...k...k...N...k...k...k...k.............",".....b.....g.....g....g.........N.....kkkkkkkkkkkkk...........","............gg..g.g.gg..........N....MMMMMMMMMMMMMMk..........","............kkggggggkk..........N...kCCCCCCCCECCCCCCk.....b...","..........kkRRRGRRRGRRkk........N...kCCCCCCCCECCCCCCCk....b...",".........kRReeRRRRRRReeRk.......N...kCCCeeCCCECCCeeCCk........","........kRLesReRRRRReRseRk......N...kCCeCCeCCECCeCCeCk........",".......kbLRRRRRRRRRRRRRRRRk.....N...kEEEEEEEEEEEEEEEEk........",".......kbLRReeRRRRRRReeRRRk.....N...kCCCeeCCCCCCCeeCCk........","......kRRRRewweRRRRRewweRRRk....N...kCCewweCCCCCewweCk........","......kRRsReweeRRRRReweeRsRk....Nk..kCCeweeCCCCCeweeCk........","......kRRRReeweRRRRReeweRRRk....NCkkkCCeeweCCCCCeeweCk........","......kRRRRReeRRRRRRReeRRDDkkk..NkCCCCCCeeCCCCCCCeeCCk........","......kRRRpppRRRmmRRRpppRDDRRR..N.NkkCpppCCCmmCCCpppCCk.......",".....kRkRRpppRRmttmRRpppsDkkkk..NN..kCpppCCmttmCCpppCkCk......","....kRkkRRRRRRRRmmRRRRRRDDk.........kCCCCCCCmmCCCCCCCkCk......","....kRk.kRRRRRRRRRRRRRRDDk..........kCCCCCCCCCCCCCCCCkk.......",".....k...kRRRRRRRRRRRRDDk...........kFFFFFFFFFFFFFFFFk........","..........kRRsRRRRRRRsDk............kffffffffffffffffk........","...........kRRRRRRRRDDk.............knnnnnnnnnnnnnnnnk........","............kRRRRsRDDk...............kffffffffffffffk.........",".............kRRRRRDk.................kkkkkkkkkkkkkk..........","..............kRRRDk.....................kk.....kk............","...............kkkk...........................................",".............................................................."]],"rain_w":[["................................k.............................","...........................uUUUUuuuuUU........................",".......................UuuuuUUUUuuuuUUUUuu....................",".....b..............UUUUuuuuUUUUuuuuUUUUuuuuU.................",".....b..........kuuuUUUUuuuuUUUUuuuuUUUUuuuuUUUUk.............","...............UuuuuUUUUuuuuUUUUuuuuUUUUuuuuUUUUuuk...........",".............kk4k44kk...k...k...N...k.k7k997k777k77k......b...","...........gk11111111kg.........N....k77777777777777k.....b...","..........k133311111111k........N...k8989898989898989k........",".........k11111111111111k.......N...k8989898989898989k........","........bk11111111111111k.......N...kCCCCCCCCECCCCCCCk........","........b2323232323232323k......N...kCCCeeCCCECCCeeCCk........","........k2323232323232323k......N...kCCeCCeCCECCeCCeCk........",".......kRLRRRRRRRRRRRRRRRRk.....N...kEEEEEEEEEEEEEEEEk..b.....",".......kRLRReeRRRRRRReeRRRk.....N...kCCCeeCCCCCCCeeCCk..b.....","......kRRRRewweRRRRRewweRRRk....N...kCCewweCCCCCewweCk........","......kRRsReweeRRRRReweeRsRk....Nk..kCCeweeCCCCCeweeCk........","......kRRRReeweRRRRReeweRRRk....NCkkkCCeeweCCCCCeeweCk........","......kRRRRReeRRRRRRReeRRDDkkk..NkCCCCCCeeCCCCCCCeeCCk........","......kRRRpppRRRmmRRRpppRDDRRR..N.NkkCpppCCCmmCCCpppCCk.......",".....kRkRRpppRRmttmRRpppsDkkkk..NN..kCpppCCmttmCCpppCkCk......","....kRkkRRRRRRRRmmRRRRRRDDk.........kCCCCCCCmmCCCCCCCkCk......","....kRk.kR55655565556555Dk..........kCCCCCCCCCCCCCCCCkk.......",".....k...kR565556555655Dk...........k!$$$!$$$!$$$!$$$k........","..........kRRsRRRRRR55Dk............k!$$$!$$$!$$$!$$$k........","...........kRRRRRRRR55k.............knn$$nnnnnnnnnnnnk........","............kRRRRsRD55k..............kf$$fffffffffffk.........",".............kRRRRRD66k...............k$$kkkkkkkkkkk..........","..............kRRRDkkk................k!!kk.....kk............","...............kkkk....................kk.....................",".............................................................."],["................................k.............................","...........................uUUUUuuuuUU........................",".......................UuuuuUUUUuuuuUUUUuu....................","....................UUUUuuuuUUUUuuuuUUUUuuuuU...........b.....","................kuuuUUUUuuuuUUUUuuuuUUUUuuuuUUUUk.......b.....","...............UuuuuUUUUuuuuUUUUuuuuUUUUuuuuUUUUuuk...........",".....b.......kk4k44kk...k...k...N...k.k7k997k777k77k..........",".....b.....gk11111111kg.........N....k77777777777777k.........","..........k133311111111k........N...k8989898989898989k........",".........k11111111111111k.......N...k8989898989898989k....b...",".........k11111111111111k.......N...kCCCCCCCCECCCCCCCk....b...","........k2323232323232323k......N...kCCCeeCCCECCCeeCCk........","........k2323232323232323k......N...kCCeCCeCCECCeCCeCk........",".......kbLRRRRRRRRRRRRRRRRk.....N...kEEEEEEEEEEEEEEEEk........",".......kbLRReeRRRRRRReeRRRk.....N...kCCCeeCCCCCCCeeCCk........","......kRRRRewweRRRRRewweRRRk....N...kCCewweCCCCCewweCk........","......kRRsReweeRRRRReweeRsRk....Nk..kCCeweeCCCCCeweeCk........","......kRRRReeweRRRRReeweRRRk....NCkkkCCeeweCCCCCeeweCk........","......kRRRRReeRRRRRRReeRRDDkkk..NkCCCCCCeeCCCCCCCeeCCk........","......kRRRpppRRRmmRRRpppRDDRRR..N.NkkCpppCCCmmCCCpppCCk.......",".....kRkRRpppRRmttmRRpppsDkkkk..NN..kCpppCCmttmCCpppCkCk......","....kRkkRRRRRRRRmmRRRRRRDDk.........kCCCCCCCmmCCCCCCCkCk......","....kRk.kR55655565556555Dk..........kCCCCCCCCCCCCCCCCkk.......",".....k...kR565556555655Dk...........k!$$$!$$$!$$$!$$$k........","..........kRRsRRRRRR55Dk............k!$$$!$$$!$$$!$$$k........","...........kRRRRRRRR55k.............knn$$nnnnnnnnnnnnk........","............kRRRRsRD55k..............kf$$fffffffffffk.........",".............kRRRRRD66k...............k$$kkkkkkkkkkk..........","..............kRRRDkkk................k!!kk.....kk............","...............kkkk....................kk.....................",".............................................................."]],"barca":[["..............................................................","..............................................................","...S......................................................S...","..SwS....................................................SwS..","...S......................................................S...","..............G...............................................","..............G...............................................","........g.....g....g............S........kkkkkkkkkkkkk........",".........gg..g.g.gg............SwS......MMMMMMMMMMMMMMk.......",".........kkggggggkk.............S......kCCCCCCCCECCCCCCk......",".......kkRRRGRRRGRRkk..................kCCCCCCCCECCCCCCCk.....","......kRRRRRRRRRRRRRRk.................kCCCCCCCCECCCCCCCk.....",".....kRLeeRRRRRRRReeRRk................kCCeeCCCCECCCeeCCk.....","....kRLRRReRRRRRReRRRRRk...............kEEEEeEEEEEEeEEEEkkk...",".kk.kRLReRRRRRRRRRReRRRk..........kkkk.kCCeCCCCCCCCCCeCCkCCk..",".RRkRRRRReRRRRRRRReRRRRRk.k.....kkAABB.kCCCeCCCCCCCCeCCCkCk...",".kRkRRsRReeRRRRRReeRRRsRk.AkkkkkBBAABB.kCCCeeCCCCCCeeCCCkCk...",".kRkRRRRReRRRRRRRReRRRRRkSAABBAABBAABBSkCCCeCCCCCCCCeCCCkCk...",".kRkRRRReRRRRRRRRRReRRDDkSAABBAABBAABBSCCCeCCCCCCCCCCeCCCk....","..kRRRRpppRmmmmmmRpppRDDRSAABBAABBkkkkSkCpppCmmmmmmCpppCk.....","...kkRRpppRmmmmmmRpppsDkkkkABBAAkk.....kCpppCmmmmmmCpppCk.....","....kRRRRRRmttttmRRRRDDk...kkkkk.......kCCCCCmttttmCCCCCk.....",".....kRRRRRRmmmmRRRRDDk................kCCCCCCmmmmCCCCCCk.....","......kRRRRRRRRRRRRDDk.................kFFFFFFFFFFFFFFFFk.....",".......kRRsRRRRRRRsDk..................kffffffffffffffffk.....","........kRRRRRRRRDDk...................knnnnnnnnnnnnnnnnk.....",".........kRRRRsRDDk.....................kffffffffffffffk......","..........kRRRRRDk.......................kkkkkkkkkkkkkk.......","...........kRRRDk...........................kk.....kk.........","............kkkk..............................................",".............................................................."],["..............................................................","..........................................................S...",".........................................................SwS..","...S......................................................S...","..SwS.........................................................","...S..........G...............................................","..............G...............................................","........g.....g....g.....................kkkkkkkkkkkkk........",".........gg..g.g.gg.............S.......MMMMMMMMMMMMMMk.......",".........kkggggggkk............SwS.....kCCCCCCCCECCCCCCk......",".......kkRRRGRRRGRRkk...........S......kCCCCCCCCECCCCCCCk.....","......kRRRRRRRRRRRRRRk.................kCCCCCCCCECCCCCCCk.....",".....kRLeeRRRRRRRReeRRk................kCCeeCCCCECCCeeCCk.....","....kRLRRReRRRRRReRRRRRk...............kEEEEeEEEEEEeEEEEkkk...",".kk.kRLReRRRRRRRRRReRRRk...kkkkk.......kCCeCCCCCCCCCCeCCkCCk..",".RRkRRRRReRRRRRRRReRRRRRk.kABBAAkk.....kCCCeCCCCCCCCeCCCkCk...",".kRkRRsRReeRRRRRReeRRRsRk.AABBAABBkkkk.kCCCeeCCCCCCeeCCCkCk...",".kRkRRRRReRRRRRRRReRRRRRkSAABBAABBAABBSkCCCeCCCCCCCCeCCCkCk...",".kRkRRRReRRRRRRRRRReRRDDkSAABBAABBAABBSCCCeCCCCCCCCCCeCCCk....","..kRRRRpppRmmmmmmRpppRDDRSAkkkkkBBAABBSkCpppCmmmmmmCpppCk.....","...kkRRpppRmmmmmmRpppsDkkkk.....kkAABB.kCpppCmmmmmmCpppCk.....","....kRRRRRRmttttmRRRRDDk..........kkkk.kCCCCCmttttmCCCCCk.....",".....kRRRRRRmmmmRRRRDDk................kCCCCCCmmmmCCCCCCk.....","......kRRRRRRRRRRRRDDk.................kFFFFFFFFFFFFFFFFk.....",".......kRRsRRRRRRRsDk..................kffffffffffffffffk.....","........kRRRRRRRRDDk...................knnnnnnnnnnnnnnnnk.....",".........kRRRRsRDDk.....................kffffffffffffffk......","..........kRRRRRDk.......................kkkkkkkkkkkkkk.......","...........kRRRDk...........................kk.....kk.........","............kkkk..............................................",".............................................................."]],"barca_w":[["..............................................................","..............................................................","...S......................................................S...","..SwS....................................................SwS..","...S.........kggk...........................kk0000kk......S...","............k44k..........................kk77777777kk........","..........kk4444kk.......................k799977777777k.......","........gk11111111kg............S.......k77777777777777k......",".......k133311111111k..........SwS.....k8989898989898989k.....","......k11111111111111k..........S......k8989898989898989k.....","......k11111111111111k.................kCCCCCCCCECCCCCCCk.....",".....k2323232323232323k................kCCCCCCCCECCCCCCCk.....",".....k2323232323232323k................kCCeeCCCCECCCeeCCk.....","....kRLRRReRRRRRReRRRRRk...............kEEEEeEEEEEEeEEEEkkk...",".kk.kRLReRRRRRRRRRReRRRk..........kkkk.kCCeCCCCCCCCCCeCCkCCk..",".RRkRRRRReRRRRRRRReRRRRRk.k.....kkAABB.kCCCeCCCCCCCCeCCCkCk...",".kRkRRsRReeRRRRRReeRRRsRk.AkkkkkBBAABB.kCCCeeCCCCCCeeCCCkCk...",".kRkRRRRReRRRRRRRReRRRRRkSAABBAABBAABBSkCCCeCCCCCCCCeCCCkCk...",".kRkRRRReRRRRRRRRRReRRDDkSAABBAABBAABBSCCCeCCCCCCCCCCeCCCk....","..kRRRRpppRmmmmmmRpppRDDRSAABBAABBkkkkSkCpppCmmmmmmCpppCk.....","...kkRRpppRmmmmmmRpppsDkkkkABBAAkk.....kCpppCmmmmmmCpppCk.....","....kRRRRRRmttttmRRRRDDk...kkkkk.......kCCCCCmttttmCCCCCk.....",".....kR55655565556555Dk................kCCCCCCmmmmCCCCCCk.....","......kR565556555655Dk.................k!$$$!$$$!$$$!$$$k.....",".......kRRsRRRRRR55Dk..................k!$$$!$$$!$$$!$$$k.....","........kRRRRRRRR55k...................knn$$nnnnnnnnnnnnk.....",".........kRRRRsRD55k....................kf$$fffffffffffk......","..........kRRRRRD66k.....................k$$kkkkkkkkkkk.......","...........kRRRDkkk......................k!!kk.....kk.........","............kkkk..........................kk..................",".............................................................."],["..............................................................","..........................................................S...",".........................................................SwS..","...S......................................................S...","..SwS........kggk...........................kk0000kk..........","...S........k44k..........................kk77777777kk........","..........kk4444kk.......................k799977777777k.......","........gk11111111kg....................k77777777777777k......",".......k133311111111k...........S......k8989898989898989k.....","......k11111111111111k.........SwS.....k8989898989898989k.....","......k11111111111111k..........S......kCCCCCCCCECCCCCCCk.....",".....k2323232323232323k................kCCCCCCCCECCCCCCCk.....",".....k2323232323232323k................kCCeeCCCCECCCeeCCk.....","....kRLRRReRRRRRReRRRRRk...............kEEEEeEEEEEEeEEEEkkk...",".kk.kRLReRRRRRRRRRReRRRk...kkkkk.......kCCeCCCCCCCCCCeCCkCCk..",".RRkRRRRReRRRRRRRReRRRRRk.kABBAAkk.....kCCCeCCCCCCCCeCCCkCk...",".kRkRRsRReeRRRRRReeRRRsRk.AABBAABBkkkk.kCCCeeCCCCCCeeCCCkCk...",".kRkRRRRReRRRRRRRReRRRRRkSAABBAABBAABBSkCCCeCCCCCCCCeCCCkCk...",".kRkRRRReRRRRRRRRRReRRDDkSAABBAABBAABBSCCCeCCCCCCCCCCeCCCk....","..kRRRRpppRmmmmmmRpppRDDRSAkkkkkBBAABBSkCpppCmmmmmmCpppCk.....","...kkRRpppRmmmmmmRpppsDkkkk.....kkAABB.kCpppCmmmmmmCpppCk.....","....kRRRRRRmttttmRRRRDDk..........kkkk.kCCCCCmttttmCCCCCk.....",".....kR55655565556555Dk................kCCCCCCmmmmCCCCCCk.....","......kR565556555655Dk.................k!$$$!$$$!$$$!$$$k.....",".......kRRsRRRRRR55Dk..................k!$$$!$$$!$$$!$$$k.....","........kRRRRRRRR55k...................knn$$nnnnnnnnnnnnk.....",".........kRRRRsRD55k....................kf$$fffffffffffk......","..........kRRRRRD66k.....................k$$kkkkkkkkkkk.......","...........kRRRDkkk......................k!!kk.....kk.........","............kkkk..........................kk..................",".............................................................."]],"body":[["..............................................................","......................h.h.....................................","......................hhh.....................................",".......................h...p.p................................","...........................ppp................................","................G...........p.................................","................G.............................................","..........g.....g....g.......kkkkkkkkkkkkk....................","...........gg..g.g.gg.......MMMMMMMMMMMMMMk...................","...........kkggggggkk......kCCCCCCCCECCCCCCk..................",".........kkRRRGRRRGRRkk....kCCCCCCCCECCCCCCCk.................","........kRRRRRRRRRRRRRRk...kCCCCCCCCECCCCCCCk.................",".......kRLRsRRRRRRRRRsRRk..kCCCCCCCCECCCCCCCk.................","......kRLRRRRRRRRRRRRRRRRk.kEEEEEEEEEEEEEEEEk.................","......kRLRRRRRRRRRRRRRRRRk.kCCCCCCCCCCCCCCCCk.................",".....kRRRRReeRRRRRRReeRRRRkkCCCeeCCCCCCCeeCCk.................",".....kRRsReRReRRRRReRReRCCkkCCeCCeCCCCCeCCeCk.................",".....kRRRRRRRRRRRRRRRRRRRRCkCCCCCCCCCCCCCCCCk.................",".....kRRRRRRRRRRRRRRRRRRDDkCCCCCCCCCCCCCCCCCk.................",".....kRRRpppRRmmmmRRpppRDDkkCpppCCmmmmCCpppCCk................","....kRkRRpppRRmttmRRpppsDkRkCpppCCmttmCCpppCkCk...............","...kRkkRRRRRRRRmmRRRRRRDDkkkCCCCCCCmmCCCCCCCkCk...............","...kRk.kRRRRRRRRRRRRRRDDk.kkCCCCCCCCCCCCCCCCkk................","....k...kRRRRRRRRRRRRDDk...kFFFFFFFFFFFFFFFFk.................",".........kRRsRRRRRRRsDk....kffffffffffffffffk.................","..........kRRRRRRRRDDk.....knnnnnnnnnnnnnnnnk.................","...........kRRRRsRDDk.......kffffffffffffffk..................","............kRRRRRDk.........kkkkkkkkkkkkkk...................",".............kRRRDk.............kk.....kk.....................","..............kkkk............................................",".............................................................."],["..............................................................","..............................................................","......................h.h..p.p................................","......................hhh..ppp................................",".......................h....p.................................","................G.............................................","................G.............................................","..........g.....g....g.......kkkkkkkkkkkkk....................","...........gg..g.g.gg.......MMMMMMMMMMMMMMk...................","...........kkggggggkk......kCCCCCCCCECCCCCCk..................",".........kkRRRGRRRGRRkk....kCCCCCCCCECCCCCCCk.................","........kRRRRRRRRRRRRRRk...kCCCCCCCCECCCCCCCk.................",".......kRLRsRRRRRRRRRsRRk..kCCCCCCCCECCCCCCCk.................","......kRLRRRRRRRRRRRRRRRRk.kEEEEEEEEEEEEEEEEk.................","......kRLRRRRRRRRRRRRRRRRk.kCCCCCCCCCCCCCCCCk.................",".....kRRRRReeRRRRRRReeRRRRkkCCCeeCCCCCCCeeCCk.................",".....kRRsReRReRRRRReRReRsRkkCCeCCeCCCCCeCCeCk.................",".....kRRRRRRRRRRRRRRRRRRCCCkCCCCCCCCCCCCCCCCk.................",".....kRRRRRRRRRRRRRRRRRRDDkCCCCCCCCCCCCCCCCCk.................",".....kRRRpppRRmmmmRRpppRDDkkCpppCCmmmmCCpppCCk................","....kRkRRpppRRmttmRRpppsDkRkCpppCCmttmCCpppCkCk...............","...kRkkRRRRRRRRmmRRRRRRDDkkkCCCCCCCmmCCCCCCCkCk...............","...kRk.kRRRRRRRRRRRRRRDDk.kkCCCCCCCCCCCCCCCCkk................","....k...kRRRRRRRRRRRRDDk...kFFFFFFFFFFFFFFFFk.................",".........kRRsRRRRRRRsDk....kffffffffffffffffk.................","..........kRRRRRRRRDDk.....knnnnnnnnnnnnnnnnk.................","...........kRRRRsRDDk.......kffffffffffffffk..................","............kRRRRRDk.........kkkkkkkkkkkkkk...................",".............kRRRDk.............kk.....kk.....................","..............kkkk............................................",".............................................................."]],"body_w":[["..............................................................","......................h.h.....................................","......................hhh.....................................",".......................h...p.p................................","...............kggk........ppp..kk0000kk......................","..............k44k..........p.kk77777777kk....................","............kk4444kk.........k799977777777k...................","..........gk11111111kg......k77777777777777k..................",".........k133311111111k....k8989898989898989k.................","........k11111111111111k...k8989898989898989k.................","........k11111111111111k...kCCCCCCCCECCCCCCCk.................",".......k2323232323232323k..kCCCCCCCCECCCCCCCk.................",".......k2323232323232323k..kCCCCCCCCECCCCCCCk.................","......kRLRRRRRRRRRRRRRRRRk.kEEEEEEEEEEEEEEEEk.................","......kRLRRRRRRRRRRRRRRRRk.kCCCCCCCCCCCCCCCCk.................",".....kRRRRReeRRRRRRReeRRRRkkCCCeeCCCCCCCeeCCk.................",".....kRRsReRReRRRRReRReRCCkkCCeCCeCCCCCeCCeCk.................",".....kRRRRRRRRRRRRRRRRRRRRCkCCCCCCCCCCCCCCCCk.................",".....kRRRRRRRRRRRRRRRRRRDDkCCCCCCCCCCCCCCCCCk.................",".....kRRRpppRRmmmmRRpppRDDkkCpppCCmmmmCCpppCCk................","....kRkRRpppRRmttmRRpppsDkRkCpppCCmttmCCpppCkCk...............","...kRkkRRRRRRRRmmRRRRRRDDkkkCCCCCCCmmCCCCCCCkCk...............","...kRk.kR55655565556555Dk.kkCCCCCCCCCCCCCCCCkk................","....k...kR565556555655Dk...k!$$$!$$$!$$$!$$$k.................",".........kRRsRRRRRR55Dk....k!$$$!$$$!$$$!$$$k.................","..........kRRRRRRRR55k.....knn$$nnnnnnnnnnnnk.................","...........kRRRRsRD55k......kf$$fffffffffffk..................","............kRRRRRD66k.......k$$kkkkkkkkkkk...................",".............kRRRDkkk........k!!kk.....kk.....................","..............kkkk............kk..............................",".............................................................."],["..............................................................","..............................................................","......................h.h..p.p................................","......................hhh..ppp................................","...............kggk....h....p...kk0000kk......................","..............k44k............kk77777777kk....................","............kk4444kk.........k799977777777k...................","..........gk11111111kg......k77777777777777k..................",".........k133311111111k....k8989898989898989k.................","........k11111111111111k...k8989898989898989k.................","........k11111111111111k...kCCCCCCCCECCCCCCCk.................",".......k2323232323232323k..kCCCCCCCCECCCCCCCk.................",".......k2323232323232323k..kCCCCCCCCECCCCCCCk.................","......kRLRRRRRRRRRRRRRRRRk.kEEEEEEEEEEEEEEEEk.................","......kRLRRRRRRRRRRRRRRRRk.kCCCCCCCCCCCCCCCCk.................",".....kRRRRReeRRRRRRReeRRRRkkCCCeeCCCCCCCeeCCk.................",".....kRRsReRReRRRRReRReRsRkkCCeCCeCCCCCeCCeCk.................",".....kRRRRRRRRRRRRRRRRRRCCCkCCCCCCCCCCCCCCCCk.................",".....kRRRRRRRRRRRRRRRRRRDDkCCCCCCCCCCCCCCCCCk.................",".....kRRRpppRRmmmmRRpppRDDkkCpppCCmmmmCCpppCCk................","....kRkRRpppRRmttmRRpppsDkRkCpppCCmttmCCpppCkCk...............","...kRkkRRRRRRRRmmRRRRRRDDkkkCCCCCCCmmCCCCCCCkCk...............","...kRk.kR55655565556555Dk.kkCCCCCCCCCCCCCCCCkk................","....k...kR565556555655Dk...k!$$$!$$$!$$$!$$$k.................",".........kRRsRRRRRR55Dk....k!$$$!$$$!$$$!$$$k.................","..........kRRRRRRRR55k.....knn$$nnnnnnnnnnnnk.................","...........kRRRRsRD55k......kf$$fffffffffffk..................","............kRRRRRD66k.......k$$kkkkkkkkkkk...................",".............kRRRDkkk........k!!kk.....kk.....................","..............kkkk............kk..............................",".............................................................."]],"journal":[["..............................................................","..............................................................","..............................................................","..............................................................","..............................................................","..............G...............................................","..............G...............................................","........g.....g....g.....................kkkkkkkkkkkkk........",".........gg..g.g.gg.....................MMMMMMMMMMMMMMk.......",".........kkggggggkk....................kCCCCCCCCECCCCCCk......",".......kkRRRGRRRGRRkk..................kCCCCCCCCECCCCCCCk.....","......kRRRRRRRRRRRRRRk.................kCCCeeCCCECCCeeCCk.....",".....kRLRsRRRRRRRRRsRRk................kCCeCCeCCECCeCCeCk.....","....kRLRRRRRRRRRRRRRRRRk...............kEEEEEEEEEEEEEEEEk.....","....kRLRwweRRRRRRwweRRRk...............kCCCeeCCCCCCCeeCCk.....","...kRRRReeeRRRRRReeeRRRRk..............kCCewweCCCCCewweCk.....","...kRRsReeeRRRRRReeeRRsRk...........k..kCCeweeCCCCCeweeCk.....","...kRRRReewRRRRRReewRRRRk..........kCkkkCCeeweCCCCCeeweCk.....","...kRRRRRRRRRRRRRRRRRRDDkkkkkkkktkkkkCCCCCCeeCCCCCCCeeCCk.....","...kRRRpppRRmRmRmRpppRDDRRjjjjjPljjjjjkkCpppCCCmmCCCpppCCk....","..kRkRRsRRRRRmRmRRRRRsDkkkjjjjPjljjjjjkkCpppCCmttmCCpppCkCk...",".kRkkRRRRRRRRRRRRRRRRDDk.kjJJPJJlJJJJjkkCCCCCCCmmCCCCCCCkCk...",".kRk.kRRRRRRRRRRRRRRDDk..kjjkjjjljjjjjkkCCCCCCCCCCCCCCCCkk....","..k...kRRRRRRRRRRRRDDk...kjJJJJJlJJJJjkkFFFFFFFFFFFFFFFFk.....",".......kRRsRRRRRRRsDk....kjjjjjjljjjjjkkffffffffffffffffk.....","........kRRRRRRRRDDk.....kjJJJJJlJJJJjkknnnnnnnnnnnnnnnnk.....",".........kRRRRsRDDk......kjjjjjjljjjjjk.kffffffffffffffk......","..........kRRRRRDk.......kjjjjjjljjjjjk..kkkkkkkkkkkkkk.......","...........kRRRDk.........kkkkkkkkkkkk......kk.....kk.........","............kkkk..............................................",".............................................................."],["..............................................................","..............................................................","..............................................................","..............................................................","..............................................................","..............G...............................................","..............G...............................................","........g.....g....g.....................kkkkkkkkkkkkk........",".........gg..g.g.gg.....................MMMMMMMMMMMMMMk.......",".........kkggggggkk....................kCCCCCCCCECCCCCCk......",".......kkRRRGRRRGRRkk..................kCCCCCCCCECCCCCCCk.....","......kRRRRRRRRRRRRRRk.................kCCCeeCCCECCCeeCCk.....",".....kRLRsRRRRRRRRRsRRk................SCCeCCeCCECCeCCeCk.....","....kRLRRRRRRRRRRRRRRRRk..............SwSEEEEEEEEEEEEEEEk.....","....kRLRwweRRRRRRwweRRRk...............SCCCeeCCCCCCCeeCCk.....","...kRRRReeeRRRRRReeeRRRRk..............kCCewweCCCCCewweCk.....","...kRRsReeeRRRRRReeeRRsRk...........k..kCCeweeCCCCCeweeCk.....","...kRRRReewRRRRRReewRRRRk..........kCkkkCCeeweCCCCCeeweCk.....","...kRRRRRRRRRRRRRRRRRRDDkkkkkkkkkkktkCCCCCCeeCCCCCCCeeCCk.....","...kRRRpppRRmRmRmRpppRDDRRjjjjjjljPjjjkkCpppCCCmmCCCpppCCk....","..kRkRRsRRRRRmRmRRRRRsDkkkjjjjjjlPjjjjkkCpppCCmttmCCpppCkCk...",".kRkkRRRRRRRRRRRRRRRRDDk.kjJJJJJPJJJJjkkCCCCCCCmmCCCCCCCkCk...",".kRk.kRRRRRRRRRRRRRRDDk..kjjjjjkljjjjjkkCCCCCCCCCCCCCCCCkk....","..k...kRRRRRRRRRRRRDDk...kjJJJJJlJJJJjkkFFFFFFFFFFFFFFFFk.....",".......kRRsRRRRRRRsDk....kjjjjjjljjjjjkkffffffffffffffffk.....","........kRRRRRRRRDDk.....kjJJJJJlJJJJjkknnnnnnnnnnnnnnnnk.....",".........kRRRRsRDDk......kjjjjjjljjjjjk.kffffffffffffffk......","..........kRRRRRDk.......kjjjjjjljjjjjk..kkkkkkkkkkkkkk.......","...........kRRRDk.........kkkkkkkkkkkk......kk.....kk.........","............kkkk..............................................",".............................................................."]],"journal_w":[["..............................................................","..............................................................","..............................................................","..............................................................",".............kggk...........................kk0000kk..........","............k44k..........................kk77777777kk........","..........kk4444kk.......................k799977777777k.......","........gk11111111kg....................k77777777777777k......",".......k133311111111k..................k8989898989898989k.....","......k11111111111111k.................k8989898989898989k.....","......k11111111111111k.................kCCCCCCCCECCCCCCCk.....",".....k2323232323232323k................kCCCeeCCCECCCeeCCk.....",".....k2323232323232323k................kCCeCCeCCECCeCCeCk.....","....kRLRRRRRRRRRRRRRRRRk...............kEEEEEEEEEEEEEEEEk.....","....kRLRwweRRRRRRwweRRRk...............kCCCeeCCCCCCCeeCCk.....","...kRRRReeeRRRRRReeeRRRRk..............kCCewweCCCCCewweCk.....","...kRRsReeeRRRRRReeeRRsRk...........k..kCCeweeCCCCCeweeCk.....","...kRRRReewRRRRRReewRRRRk..........kCkkkCCeeweCCCCCeeweCk.....","...kRRRRRRRRRRRRRRRRRRDDkkkkkkkktkkkkCCCCCCeeCCCCCCCeeCCk.....","...kRRRpppRRmRmRmRpppRDDRRjjjjjPljjjjjkkCpppCCCmmCCCpppCCk....","..kRkRRsRRRRRmRmRRRRRsDkkkjjjjPjljjjjjkkCpppCCmttmCCpppCkCk...",".kRkkRRRRRRRRRRRRRRRRDDk.kjJJPJJlJJJJjkkCCCCCCCmmCCCCCCCkCk...",".kRk.kR55655565556555Dk..kjjkjjjljjjjjkkCCCCCCCCCCCCCCCCkk....","..k...kR565556555655Dk...kjJJJJJlJJJJjkk!$$$!$$$!$$$!$$$k.....",".......kRRsRRRRRR55Dk....kjjjjjjljjjjjkk!$$$!$$$!$$$!$$$k.....","........kRRRRRRRR55k.....kjJJJJJlJJJJjkknn$$nnnnnnnnnnnnk.....",".........kRRRRsRD55k.....kjjjjjjljjjjjk.kf$$fffffffffffk......","..........kRRRRRD66k.....kjjjjjjljjjjjk..k$$kkkkkkkkkkk.......","...........kRRRDkkk.......kkkkkkkkkkkk...k!!kk.....kk.........","............kkkk..........................kk..................",".............................................................."],["..............................................................","..............................................................","..............................................................","..............................................................",".............kggk...........................kk0000kk..........","............k44k..........................kk77777777kk........","..........kk4444kk.......................k799977777777k.......","........gk11111111kg....................k77777777777777k......",".......k133311111111k..................k8989898989898989k.....","......k11111111111111k.................k8989898989898989k.....","......k11111111111111k.................kCCCCCCCCECCCCCCCk.....",".....k2323232323232323k................kCCCeeCCCECCCeeCCk.....",".....k2323232323232323k................SCCeCCeCCECCeCCeCk.....","....kRLRRRRRRRRRRRRRRRRk..............SwSEEEEEEEEEEEEEEEk.....","....kRLRwweRRRRRRwweRRRk...............SCCCeeCCCCCCCeeCCk.....","...kRRRReeeRRRRRReeeRRRRk..............kCCewweCCCCCewweCk.....","...kRRsReeeRRRRRReeeRRsRk...........k..kCCeweeCCCCCeweeCk.....","...kRRRReewRRRRRReewRRRRk..........kCkkkCCeeweCCCCCeeweCk.....","...kRRRRRRRRRRRRRRRRRRDDkkkkkkkkkkktkCCCCCCeeCCCCCCCeeCCk.....","...kRRRpppRRmRmRmRpppRDDRRjjjjjjljPjjjkkCpppCCCmmCCCpppCCk....","..kRkRRsRRRRRmRmRRRRRsDkkkjjjjjjlPjjjjkkCpppCCmttmCCpppCkCk...",".kRkkRRRRRRRRRRRRRRRRDDk.kjJJJJJPJJJJjkkCCCCCCCmmCCCCCCCkCk...",".kRk.kR55655565556555Dk..kjjjjjkljjjjjkkCCCCCCCCCCCCCCCCkk....","..k...kR565556555655Dk...kjJJJJJlJJJJjkk!$$$!$$$!$$$!$$$k.....",".......kRRsRRRRRR55Dk....kjjjjjjljjjjjkk!$$$!$$$!$$$!$$$k.....","........kRRRRRRRR55k.....kjJJJJJlJJJJjkknn$$nnnnnnnnnnnnk.....",".........kRRRRsRD55k.....kjjjjjjljjjjjk.kf$$fffffffffffk......","..........kRRRRRD66k.....kjjjjjjljjjjjk..k$$kkkkkkkkkkk.......","...........kRRRDkkk.......kkkkkkkkkkkk...k!!kk.....kk.........","............kkkk..........................kk..................",".............................................................."]],"eat":[["..............................................................","..............................................................","..............................................................","..............................h.h.............................","..............................hhh.............................","..............G................h..p.p.........................","..............G...................ppp.........................","........g.....g....g...............p.....kkkkkkkkkkkkk........",".........gg..g.g.gg.....................MMMMMMMMMMMMMMk.......",".........kkggggggkk....................kCCCCCCCCECCCCCCk......",".......kkRRRGRRRGRRkk.................NkNCCCCCCCECCCCCCCk.....","......kRRRRRRRRRRRRRRk................NkNCCCCCCCECCCCCCCk.....",".....kRLRsRRRRRRRRRsRRk..............N.NCCCCCCCCECCCCCCCk.....","....kRLRRRRRRRRRRRRRRRRk......w.....N.NkEEEEEEEEEEEEEEEEk.....","....kRLnqRnnRRRRRnqRnnRk.....w......N.NkChqChhCCCCChqChhk.....","...kRRRnnnnnRRRRRnnnnnRRk.....w.....N.NkChhhhhCCCCChhhhhk.....","...kRRsRnnnRRRRRRRnnnRsRk....w.....NkN.kCChhhCCCCCCChhhCk.....","...kRRRRRnRRRRRRRRRnRRRRk.........NkNkkkCCChCCCCCCCCChCCk.....","...kRRRRRRRRRRRRRRRRRRDDkkkkkkkkkkNkNkCCCCCCCCCCCCCCCCCCk.....","...kRRRpppRRRRmRRRpppRDDRRoyytyyyytyyokkCpppCCCCmCCCpppCCk....","..kRkRRpppRRRRRmRRpppsDkkkkooooooooook.kCpppCCCCCmCCpppCkCk...",".kRkkRRRRRRRRRmRRRRRRDDk...kooooooook..kCCCCCCCCmCCCCCCCkCk...",".kRk.kRRRRRRRRRRRRRRDDk.....kooooook...kCCCCCCCCCCCCCCCCkk....","..k...kRRRRRRRRRRRRDDk.......kooook....kFFFFFFFFFFFFFFFFk.....",".......kRRsRRRRRRRsDk.........kkkk.....kffffffffffffffffk.....","........kRRRRRRRRDDk...................knnnnnnnnnnnnnnnnk.....",".........kRRRRsRDDk.....................kffffffffffffffk......","..........kRRRRRDk.......................kkkkkkkkkkkkkk.......","...........kRRRDk...........................kk.....kk.........","............kkkk..............................................",".............................................................."],["..............................................................","..............................................................","..............................................................","..............................................................","..............................h.h.p.p.........................","..............G...............hhh.ppp.........................","..............G................h...p..........................","........g.....g....g.....................kkkkkkkkkkkkk........",".........gg..g.g.gg.....................MMMMMMMMMMMMMMk.......",".........kkggggggkk....................kCCCCCCCCECCCCCCk......",".......kkRRRGRRRGRRkk.................NkNCCCCCCCECCCCCCCk.....","......kRRRRRRRRRRRRRRk................NkNCCCCCCCECCCCCCCk.....",".....kRLRsRRRRRRRRRsRRk..............N.NCCCCCCCCECCCCCCCk.....","....kRLRRRRRRRRRRRRRRRRk.......w....N.NkEEEEEEEEEEEEEEEEk.....","....kRLnqRnnRRRRRnqRnnRk........w...N.NkChqChhCCCCChqChhk.....","...kRRRnnnnnRRRRRnnnnnRRk......w....N.NkChhhhhCCCCChhhhhk.....","...kRRsRnnnRRRRRRRnnnRsRk.......w..NkN.kCChhhCCCCCCChhhCk.....","...kRRRRRnRRRRRRRRRnRRRRk.........NkNkkkCCChCCCCCCCCChCCk.....","...kRRRRRRRRRRRRRRRRRRDDkkkkkkkkkkNkNkCCCCCCCCCCCCCCCCCCk.....","...kRRRpppRRRRmRRRpppRDDRRoyytyyyytyyokkCpppCCCCmCCCpppCCk....","..kRkRRpppRRRRRmRRpppsDkkkkooooooooook.kCpppCCCCCmCCpppCkCk...",".kRkkRRRRRRRRRmRRRRRRDDk...kooooooook..kCCCCCCCCmCCCCCCCkCk...",".kRk.kRRRRRRRRRRRRRRDDk.....kooooook...kCCCCCCCCCCCCCCCCkk....","..k...kRRRRRRRRRRRRDDk.......kooook....kFFFFFFFFFFFFFFFFk.....",".......kRRsRRRRRRRsDk.........kkkk.....kffffffffffffffffk.....","........kRRRRRRRRDDk...................knnnnnnnnnnnnnnnnk.....",".........kRRRRsRDDk.....................kffffffffffffffk......","..........kRRRRRDk.......................kkkkkkkkkkkkkk.......","...........kRRRDk...........................kk.....kk.........","............kkkk..............................................",".............................................................."]],"eat_w":[["..............................................................","..............................................................","..............................................................","..............................h.h.............................",".............kggk.............hhh...........kk0000kk..........","............k44k...............h..p.p.....kk77777777kk........","..........kk4444kk................ppp....k799977777777k.......","........gk11111111kg...............p....k77777777777777k......",".......k133311111111k..................k8989898989898989k.....","......k11111111111111k.................k8989898989898989k.....","......k11111111111111k................NkNCCCCCCCECCCCCCCk.....",".....k2323232323232323k...............NkNCCCCCCCECCCCCCCk.....",".....k2323232323232323k..............N.NCCCCCCCCECCCCCCCk.....","....kRLRRRRRRRRRRRRRRRRk......w.....N.NkEEEEEEEEEEEEEEEEk.....","....kRLnqRnnRRRRRnqRnnRk.....w......N.NkChqChhCCCCChqChhk.....","...kRRRnnnnnRRRRRnnnnnRRk.....w.....N.NkChhhhhCCCCChhhhhk.....","...kRRsRnnnRRRRRRRnnnRsRk....w.....NkN.kCChhhCCCCCCChhhCk.....","...kRRRRRnRRRRRRRRRnRRRRk.........NkNkkkCCChCCCCCCCCChCCk.....","...kRRRRRRRRRRRRRRRRRRDDkkkkkkkkkkNkNkCCCCCCCCCCCCCCCCCCk.....","...kRRRpppRRRRmRRRpppRDDRRoyytyyyytyyokkCpppCCCCmCCCpppCCk....","..kRkRRpppRRRRRmRRpppsDkkkkooooooooook.kCpppCCCCCmCCpppCkCk...",".kRkkRRRRRRRRRmRRRRRRDDk...kooooooook..kCCCCCCCCmCCCCCCCkCk...",".kRk.kR55655565556555Dk.....kooooook...kCCCCCCCCCCCCCCCCkk....","..k...kR565556555655Dk.......kooook....k!$$$!$$$!$$$!$$$k.....",".......kRRsRRRRRR55Dk.........kkkk.....k!$$$!$$$!$$$!$$$k.....","........kRRRRRRRR55k...................knn$$nnnnnnnnnnnnk.....",".........kRRRRsRD55k....................kf$$fffffffffffk......","..........kRRRRRD66k.....................k$$kkkkkkkkkkk.......","...........kRRRDkkk......................k!!kk.....kk.........","............kkkk..........................kk..................",".............................................................."],["..............................................................","..............................................................","..............................................................","..............................................................",".............kggk.............h.h.p.p.......kk0000kk..........","............k44k..............hhh.ppp.....kk77777777kk........","..........kk4444kk.............h...p.....k799977777777k.......","........gk11111111kg....................k77777777777777k......",".......k133311111111k..................k8989898989898989k.....","......k11111111111111k.................k8989898989898989k.....","......k11111111111111k................NkNCCCCCCCECCCCCCCk.....",".....k2323232323232323k...............NkNCCCCCCCECCCCCCCk.....",".....k2323232323232323k..............N.NCCCCCCCCECCCCCCCk.....","....kRLRRRRRRRRRRRRRRRRk.......w....N.NkEEEEEEEEEEEEEEEEk.....","....kRLnqRnnRRRRRnqRnnRk........w...N.NkChqChhCCCCChqChhk.....","...kRRRnnnnnRRRRRnnnnnRRk......w....N.NkChhhhhCCCCChhhhhk.....","...kRRsRnnnRRRRRRRnnnRsRk.......w..NkN.kCChhhCCCCCCChhhCk.....","...kRRRRRnRRRRRRRRRnRRRRk.........NkNkkkCCChCCCCCCCCChCCk.....","...kRRRRRRRRRRRRRRRRRRDDkkkkkkkkkkNkNkCCCCCCCCCCCCCCCCCCk.....","...kRRRpppRRRRmRRRpppRDDRRoyytyyyytyyokkCpppCCCCmCCCpppCCk....","..kRkRRpppRRRRRmRRpppsDkkkkooooooooook.kCpppCCCCCmCCpppCkCk...",".kRkkRRRRRRRRRmRRRRRRDDk...kooooooook..kCCCCCCCCmCCCCCCCkCk...",".kRk.kR55655565556555Dk.....kooooook...kCCCCCCCCCCCCCCCCkk....","..k...kR565556555655Dk.......kooook....k!$$$!$$$!$$$!$$$k.....",".......kRRsRRRRRR55Dk.........kkkk.....k!$$$!$$$!$$$!$$$k.....","........kRRRRRRRR55k...................knn$$nnnnnnnnnnnnk.....",".........kRRRRsRD55k....................kf$$fffffffffffk......","..........kRRRRRD66k.....................k$$kkkkkkkkkkk.......","...........kRRRDkkk......................k!!kk.....kk.........","............kkkk..........................kk..................",".............................................................."]],"shop":[["..............................................................","..............................................................","..............................................................","..............................................................","..............................................................","..............G...............................................","..............G...............................................","........g.....g....g..........................................",".........gg..g.g.gg......................kkkkkkkkkkkkk........",".........kkggggggkk.....................MMMMMMMMMMMMMMk.......",".......kkRRRGRRRGRRkk...........g.g....kCCCCCCCCECCCCCCk......","......kRRRRRRRRRRRRRRk.......QP.g.g....kCCCCCCCCECCCCCCCk.....",".....kRLRsRRRRRRRRRsRRk......PP..g.....kCCCCCCCCECCCCCCCk.....","....kRLRRRRRRRRRRRRRRRRk.....PQ..g.....kCCCCCCCCECCCCCCCk.....","....kRLRRRRRRRRRRRRRRRRk....&PP..g&&&..kEEEEEEEEEEEEEEEEk.....","...kRRRRReeRRRRRRReeRRRRk...&QPttg&.&..kCCCCCCCCCCCCCCCCk.....","...kRRsReRReRRRRReRReRsRk...&PPttg&.&..kCCCeeCCCCCCCeeCCk.....","...kRRRRRRRRRRRRRRRRRRRRk.k&kPPttgkkk&.kCCeCCeCCCCCeCCeCk.....","...kRRRRRRRRRRRRRRRRRRDDkk&&&&&&&&&&&&kkCCCCCCCCCCCCCCCCk.....","...kRRRpppRRmmmmRRpppRDDRR%%%%%%%%%%%&CCCCCCCCCCCCCCCCCCk.....","..kRkRRpppRRmttmRRpppsDkkk%%%*****%%%&kkCpppCCmmmmCCpppCCk....",".kRkkRRRRRRRRmmRRRRRRDDk.k%%**%%%**%%&kkCpppCCmttmCCpppCkCk...",".kRk.kRRRRRRRRRRRRRRDDk..k%%*%%%%%*%%&kkCCCCCCCmmCCCCCCCkCk...","..k...kRRRRRRRRRRRRDDk...k%%*%*%*%*%%&kkCCCCCCCCCCCCCCCCkk....",".......kRRsRRRRRRRsDk....k%%*%***%*%%&kkFFFFFFFFFFFFFFFFk.....","........kRRRRRRRRDDk.....k%%**%*%**%%&kkffffffffffffffffk.....",".........kRRRRsRDDk......k%%%*****%%%&kknnnnnnnnnnnnnnnnk.....","..........kRRRRRDk.......k%%%%%%%%%%%&k.kffffffffffffffk......","...........kRRRDk........k%%%%%%%%%%%&k..kkkkkkkkkkkkkk.......","............kkkk..........kkkkkkkkkkkk......kk.....kk.........",".............................................................."],["..............................................................","..............................................................","..............................................................","..............................................................","..............................................................","..............................................................","..............G...............................................","..............G..........................kkkkkkkkkkkkk........","........g.....g....g....................MMMMMMMMMMMMMMk.......",".........gg..g.g.gg....................kCCCCCCCCECCCCCCk......",".........kkggggggkk.............g.g....kCCCCCCCCECCCCCCCk.....",".......kkRRRGRRRGRRkk........QP.g.g....kCCCCCCCCECCCCCCCk.....","......kRRRRRRRRRRRRRRk.......PP..g.....kCCCCCCCCECCCCCCCk.....",".....kRLRsRRRRRRRRRsRRk......PQ..g.....kEEEEEEEEEEEEEEEEk.....","....kRLRRRRRRRRRRRRRRRRk....&PP..g&&&..kCCCCCCCCCCCCCCCCk.....","....kRLRRRRRRRRRRRRRRRRk....&QPttg&.&..kCCCeeCCCCCCCeeCCk.....","...kRRRRReeRRRRRRReeRRRRk...&PPttg&.&..kCCeCCeCCCCCeCCeCk.....","...kRRsReRReRRRRReRReRsRk.k&kPPttgkkC&kkCCCCCCCCCCCCCCCCk.....","...kRRRRRRRRRRRRRRRRRRRRkk&&&&&&&&&&&&CCCCCCCCCCCCCCCCCCk.....","...kRRRRRRRRRRRRRRRRRRDDkk%%%%%%%%%%%&kkCpppCCmmmmCCpppCCk....","...kRRRpppRRmmmmRRpppRDDRR%%%*****%%%&kkCpppCCmttmCCpppCkCk...","..kRkRRpppRRmttmRRpppsDkkk%%**%%%**%%&kkCCCCCCCmmCCCCCCCkCk...",".kRkkRRRRRRRRmmRRRRRRDDk.k%%*%%%%%*%%&kkCCCCCCCCCCCCCCCCkk....",".kRk.kRRRRRRRRRRRRRRDDk..k%%*%*%*%*%%&kkFFFFFFFFFFFFFFFFk.....","..k...kRRRRRRRRRRRRDDk...k%%*%***%*%%&kkffffffffffffffffk.....",".......kRRsRRRRRRRsDk....k%%**%*%**%%&kknnnnnnnnnnnnnnnnk.....","........kRRRRRRRRDDk.....k%%%*****%%%&k.kffffffffffffffk......",".........kRRRRsRDDk......k%%%%%%%%%%%&k..kkkkkkkkkkkkkk.......","..........kRRRRRDk.......k%%%%%%%%%%%&k.....kk.....kk.........","...........kRRRDk.........kkkkkkkkkkkk........................","............kkkk.............................................."]],"shop_w":[["..............................................................","..............................................................","..............................................................","..............................................................",".............kggk.............................................","............k44k............................kk0000kk..........","..........kk4444kk........................kk77777777kk........","........gk11111111kg.....................k799977777777k.......",".......k133311111111k...................k77777777777777k......","......k11111111111111k.................k8989898989898989k.....","......k11111111111111k..........g.g....k8989898989898989k.....",".....k2323232323232323k......QP.g.g....kCCCCCCCCECCCCCCCk.....",".....k2323232323232323k......PP..g.....kCCCCCCCCECCCCCCCk.....","....kRLRRRRRRRRRRRRRRRRk.....PQ..g.....kCCCCCCCCECCCCCCCk.....","....kRLRRRRRRRRRRRRRRRRk....&PP..g&&&..kEEEEEEEEEEEEEEEEk.....","...kRRRRReeRRRRRRReeRRRRk...&QPttg&.&..kCCCCCCCCCCCCCCCCk.....","...kRRsReRReRRRRReRReRsRk...&PPttg&.&..kCCCeeCCCCCCCeeCCk.....","...kRRRRRRRRRRRRRRRRRRRRk.k&kPPttgkkk&.kCCeCCeCCCCCeCCeCk.....","...kRRRRRRRRRRRRRRRRRRDDkk&&&&&&&&&&&&kkCCCCCCCCCCCCCCCCk.....","...kRRRpppRRmmmmRRpppRDDRR%%%%%%%%%%%&CCCCCCCCCCCCCCCCCCk.....","..kRkRRpppRRmttmRRpppsDkkk%%%*****%%%&kkCpppCCmmmmCCpppCCk....",".kRkkRRRRRRRRmmRRRRRRDDk.k%%**%%%**%%&kkCpppCCmttmCCpppCkCk...",".kRk.kR55655565556555Dk..k%%*%%%%%*%%&kkCCCCCCCmmCCCCCCCkCk...","..k...kR565556555655Dk...k%%*%*%*%*%%&kkCCCCCCCCCCCCCCCCkk....",".......kRRsRRRRRR55Dk....k%%*%***%*%%&kk!$$$!$$$!$$$!$$$k.....","........kRRRRRRRR55k.....k%%**%*%**%%&kk!$$$!$$$!$$$!$$$k.....",".........kRRRRsRD55k.....k%%%*****%%%&kknn$$nnnnnnnnnnnnk.....","..........kRRRRRD66k.....k%%%%%%%%%%%&k.kf$$fffffffffffk......","...........kRRRDkkk......k%%%%%%%%%%%&k..k$$kkkkkkkkkkk.......","............kkkk..........kkkkkkkkkkkk...k!!kk.....kk.........","..........................................kk.................."],["..............................................................","..............................................................","..............................................................","..............................................................","............................................kk0000kk..........",".............kggk.........................kk77777777kk........","............k44k.........................k799977777777k.......","..........kk4444kk......................k77777777777777k......","........gk11111111kg...................k8989898989898989k.....",".......k133311111111k..................k8989898989898989k.....","......k11111111111111k..........g.g....kCCCCCCCCECCCCCCCk.....","......k11111111111111k.......QP.g.g....kCCCCCCCCECCCCCCCk.....",".....k2323232323232323k......PP..g.....kCCCCCCCCECCCCCCCk.....",".....k2323232323232323k......PQ..g.....kEEEEEEEEEEEEEEEEk.....","....kRLRRRRRRRRRRRRRRRRk....&PP..g&&&..kCCCCCCCCCCCCCCCCk.....","....kRLRRRRRRRRRRRRRRRRk....&QPttg&.&..kCCCeeCCCCCCCeeCCk.....","...kRRRRReeRRRRRRReeRRRRk...&PPttg&.&..kCCeCCeCCCCCeCCeCk.....","...kRRsReRReRRRRReRReRsRk.k&kPPttgkkC&kkCCCCCCCCCCCCCCCCk.....","...kRRRRRRRRRRRRRRRRRRRRkk&&&&&&&&&&&&CCCCCCCCCCCCCCCCCCk.....","...kRRRRRRRRRRRRRRRRRRDDkk%%%%%%%%%%%&kkCpppCCmmmmCCpppCCk....","...kRRRpppRRmmmmRRpppRDDRR%%%*****%%%&kkCpppCCmttmCCpppCkCk...","..kRkRRpppRRmttmRRpppsDkkk%%**%%%**%%&kkCCCCCCCmmCCCCCCCkCk...",".kRkkRRRRRRRRmmRRRRRRDDk.k%%*%%%%%*%%&kkCCCCCCCCCCCCCCCCkk....",".kRk.kR55655565556555Dk..k%%*%*%*%*%%&kk!$$$!$$$!$$$!$$$k.....","..k...kR565556555655Dk...k%%*%***%*%%&kk!$$$!$$$!$$$!$$$k.....",".......kRRsRRRRRR55Dk....k%%**%*%**%%&kknn$$nnnnnnnnnnnnk.....","........kRRRRRRRR55k.....k%%%*****%%%&k.kf$$fffffffffffk......",".........kRRRRsRD55k.....k%%%%%%%%%%%&k..k$$kkkkkkkkkkk.......","..........kRRRRRD66k.....k%%%%%%%%%%%&k..k!!kk.....kk.........","...........kRRRDkkk.......kkkkkkkkkkkk....kk..................","............kkkk.............................................."]],"todo":[["..............................................................","..............................................................","..............................................................","..............................................................","..............................................................","..............G...............................................","..............G...........................t...................","........g.....g....g.....................Pkkkkkkkkkkkk........",".........gg..g.g.gg.....................PMMMMMMMMMMMMMk.......",".........kkggggggkk....................kPCCCCCCCECCCCCCk......",".......kkRRRGRRRGRRkk..................PCCCCCCCCECCCCCCCk.....","......kRRRRRRRRRRRRRRk....kkkkllllkkkkPkCCCCCCCCECCCCCCCk.....",".....kRLRsRRRRRRRRRsRRk..kNNNNJJJJNNNNPkCCCCCCCCECCCCCCCk.....","....kRLRRRRRRRRRRRRRRRRk.kNNNNNNNNNNNPkkEEEEEEEEEEEEEEEEk.....","....kRLRwweRRRRRRwweRRRk.kNjjjjjjjjjkNkkCCwweCCCCCCeCCCCk.....","...kRRRReeeRRRRRReeeRRRRkkNjjjKjjjjjjNkkCCeeeCCCCCCCeCCCk.....","...kRRsReeeRRRRRReeeRRsRkkNKjKjJJJJJjNkkCCeeeCCCCCCCCeCCk.....","...kRRRReewRRRRRReewRRRRkkNjKjjjjjjjjNCkCCeewCCCCCCCeCCCk.....","...kRRRRRRRRRRRRRRRRRRDDkkNjjjKjjjjjjNkCCCCCCCCCCCCeCCCCk.....","...kRRRpppRRmRmRmRpppRDDRRNKjKjJJJJJjNkkCpppCCmmmmCCpppCCk....","..kRkRRsRRRRRmRmRRRRRsDkkkNjKjjjjjjjjNkkCpppCCCCttCCpppCkCk...",".kRkkRRRRRRRRRRRRRRRRDDk.kNjlljjjjjjjNkkCCCCCCCCtmCCCCCCkCk...",".kRk.kRRRRRRRRRRRRRRDDk..kNjlljJJJJJjNkkCCCCCCCCCCCCCCCCkk....","..k...kRRRRRRRRRRRRDDk...kNjjjjjjjjjjNkkFFFFFFFFFFFFFFFFk.....",".......kRRsRRRRRRRsDk....kNjlljjjjjjjNkkffffffffffffffffk.....","........kRRRRRRRRDDk.....kNjlljJJJJJjNkknnnnnnnnnnnnnnnnk.....",".........kRRRRsRDDk......kNjjjjjjjjjjNk.kffffffffffffffk......","..........kRRRRRDk.......kNNNNNNNNNNNNk..kkkkkkkkkkkkkk.......","...........kRRRDk.........kkkkkkkkkkkk......kk.....kk.........","............kkkk..............................................",".............................................................."],["..............................................................","...........................................S..................","..........................................SwS.................","...........................................S..................","..............................................................","..............G...............................................","..............G...........................t...................","........g.....g....g.....................Pkkkkkkkkkkkk........",".........gg..g.g.gg.....................PMMMMMMMMMMMMMk.......",".........kkggggggkk....................kPCCCCCCCECCCCCCk......",".......kkRRRGRRRGRRkk..................PCCCCCCCCECCCCCCCk.....","......kRRRRRRRRRRRRRRk....kkkkllllkkkkPkCCCCCCCCECCCCCCCk.....",".....kRLRsRRRRRRRRRsRRk..kNNNNJJJJNNNNPkCCCCCCCCECCCCCCCk.....","....kRLRRRRRRRRRRRRRRRRk.kNNNNNNNNNNNPkkEEEEEEEEEEEEEEEEk.....","....kRLRwweRRRRRRwweRRRk.kNjjjjjjjjjkNkkCCwweCCCCCCeCCCCk.....","...kRRRReeeRRRRRReeeRRRRkkNjjjKjjjjjjNkkCCeeeCCCCCCCeCCCk.....","...kRRsReeeRRRRRReeeRRsRkkNKjKjJJJJJjNkkCCeeeCCCCCCCCeCCk.....","...kRRRReewRRRRRReewRRRRkkNjKjjjjjjjjNCkCCeewCCCCCCCeCCCk.....","...kRRRRRRRRRRRRRRRRRRDDkkNjjjKjjjjjjNkCCCCCCCCCCCCeCCCCk.....","...kRRRpppRRmRmRmRpppRDDRRNKjKjJJJJJjNkkCpppCCmmmmCCpppCCk....","..kRkRRsRRRRRmRmRRRRRsDkkkNjKjjjjjjjjNkkCpppCCCCttCCpppCkCk...",".kRkkRRRRRRRRRRRRRRRRDDk.kNjjjKjjjjjjNkkCCCCCCCCtmCCCCCCkCk...",".kRk.kRRRRRRRRRRRRRRDDk..kNKjKjJJJJJjNkkCCCCCCCCCCCCCCCCkk....","..k...kRRRRRRRRRRRRDDk...kNjKjjjjjjjjNkkFFFFFFFFFFFFFFFFk.....",".......kRRsRRRRRRRsDk....kNjlljjjjjjjNkkffffffffffffffffk.....","........kRRRRRRRRDDk.....kNjlljJJJJJjNkknnnnnnnnnnnnnnnnk.....",".........kRRRRsRDDk......kNjjjjjjjjjjNk.kffffffffffffffk......","..........kRRRRRDk.......kNNNNNNNNNNNNk..kkkkkkkkkkkkkk.......","...........kRRRDk.........kkkkkkkkkkkk......kk.....kk.........","............kkkk..............................................",".............................................................."]],"todo_w":[["..............................................................","..............................................................","..............................................................","..............................................................",".............kggk...........................kk0000kk..........","............k44k..........................kk77777777kk........","..........kk4444kk.......................kt99977777777k.......","........gk11111111kg....................kP7777777777777k......",".......k133311111111k..................kP989898989898989k.....","......k11111111111111k.................kP989898989898989k.....","......k11111111111111k.................PCCCCCCCCECCCCCCCk.....",".....k2323232323232323k...kkkkllllkkkkPkCCCCCCCCECCCCCCCk.....",".....k2323232323232323k..kNNNNJJJJNNNNPkCCCCCCCCECCCCCCCk.....","....kRLRRRRRRRRRRRRRRRRk.kNNNNNNNNNNNPkkEEEEEEEEEEEEEEEEk.....","....kRLRwweRRRRRRwweRRRk.kNjjjjjjjjjkNkkCCwweCCCCCCeCCCCk.....","...kRRRReeeRRRRRReeeRRRRkkNjjjKjjjjjjNkkCCeeeCCCCCCCeCCCk.....","...kRRsReeeRRRRRReeeRRsRkkNKjKjJJJJJjNkkCCeeeCCCCCCCCeCCk.....","...kRRRReewRRRRRReewRRRRkkNjKjjjjjjjjNCkCCeewCCCCCCCeCCCk.....","...kRRRRRRRRRRRRRRRRRRDDkkNjjjKjjjjjjNkCCCCCCCCCCCCeCCCCk.....","...kRRRpppRRmRmRmRpppRDDRRNKjKjJJJJJjNkkCpppCCmmmmCCpppCCk....","..kRkRRsRRRRRmRmRRRRRsDkkkNjKjjjjjjjjNkkCpppCCCCttCCpppCkCk...",".kRkkRRRRRRRRRRRRRRRRDDk.kNjlljjjjjjjNkkCCCCCCCCtmCCCCCCkCk...",".kRk.kR55655565556555Dk..kNjlljJJJJJjNkkCCCCCCCCCCCCCCCCkk....","..k...kR565556555655Dk...kNjjjjjjjjjjNkk!$$$!$$$!$$$!$$$k.....",".......kRRsRRRRRR55Dk....kNjlljjjjjjjNkk!$$$!$$$!$$$!$$$k.....","........kRRRRRRRR55k.....kNjlljJJJJJjNkknn$$nnnnnnnnnnnnk.....",".........kRRRRsRD55k.....kNjjjjjjjjjjNk.kf$$fffffffffffk......","..........kRRRRRD66k.....kNNNNNNNNNNNNk..k$$kkkkkkkkkkk.......","...........kRRRDkkk.......kkkkkkkkkkkk...k!!kk.....kk.........","............kkkk..........................kk..................",".............................................................."],["..............................................................","...........................................S..................","..........................................SwS.................","...........................................S..................",".............kggk...........................kk0000kk..........","............k44k..........................kk77777777kk........","..........kk4444kk.......................kt99977777777k.......","........gk11111111kg....................kP7777777777777k......",".......k133311111111k..................kP989898989898989k.....","......k11111111111111k.................kP989898989898989k.....","......k11111111111111k.................PCCCCCCCCECCCCCCCk.....",".....k2323232323232323k...kkkkllllkkkkPkCCCCCCCCECCCCCCCk.....",".....k2323232323232323k..kNNNNJJJJNNNNPkCCCCCCCCECCCCCCCk.....","....kRLRRRRRRRRRRRRRRRRk.kNNNNNNNNNNNPkkEEEEEEEEEEEEEEEEk.....","....kRLRwweRRRRRRwweRRRk.kNjjjjjjjjjkNkkCCwweCCCCCCeCCCCk.....","...kRRRReeeRRRRRReeeRRRRkkNjjjKjjjjjjNkkCCeeeCCCCCCCeCCCk.....","...kRRsReeeRRRRRReeeRRsRkkNKjKjJJJJJjNkkCCeeeCCCCCCCCeCCk.....","...kRRRReewRRRRRReewRRRRkkNjKjjjjjjjjNCkCCeewCCCCCCCeCCCk.....","...kRRRRRRRRRRRRRRRRRRDDkkNjjjKjjjjjjNkCCCCCCCCCCCCeCCCCk.....","...kRRRpppRRmRmRmRpppRDDRRNKjKjJJJJJjNkkCpppCCmmmmCCpppCCk....","..kRkRRsRRRRRmRmRRRRRsDkkkNjKjjjjjjjjNkkCpppCCCCttCCpppCkCk...",".kRkkRRRRRRRRRRRRRRRRDDk.kNjjjKjjjjjjNkkCCCCCCCCtmCCCCCCkCk...",".kRk.kR55655565556555Dk..kNKjKjJJJJJjNkkCCCCCCCCCCCCCCCCkk....","..k...kR565556555655Dk...kNjKjjjjjjjjNkk!$$$!$$$!$$$!$$$k.....",".......kRRsRRRRRR55Dk....kNjlljjjjjjjNkk!$$$!$$$!$$$!$$$k.....","........kRRRRRRRR55k.....kNjlljJJJJJjNkknn$$nnnnnnnnnnnnk.....",".........kRRRRsRD55k.....kNjjjjjjjjjjNk.kf$$fffffffffffk......","..........kRRRRRD66k.....kNNNNNNNNNNNNk..k$$kkkkkkkkkkk.......","...........kRRRDkkk.......kkkkkkkkkkkk...k!!kk.....kk.........","............kkkk..........................kk..................",".............................................................."]],"night":[["...........................zzz................................","............................z.................................","......................zzzz.zzz..................zzzz..........","........................z.........................z...........",".......................z.........................z............","......................zzzz......................zzzz..........","..................G...........................................","..................G..................kkkkkkkkkkkkk............","............g.....g....g............MMMMMMMMMMMMMMk...........",".............gg..g.g.gg............kCCCCCCCCECCCCCCk..........",".............kkggggggkk............kCCCCCCCCECCCCCCCk.........","...........kkRRRGRRRGRRkk..........kCCCCCCCCECCCCCCCk.........","..........kRRRRRRRRRRRRRRk.........kCCCCCCCCECCCCCCCk.........",".........kRLRsRRRRRRRRRsRRk........kEEEEEEEEEEEEEEEEk.........","........kRLRRRRRRRRRRRRRRRRk.......kCCCCCCCCCCCCCCCCk.........","........kRLRRRRRRRRRRRRRRRRk.......kCCeCCeCCCCCeCCeCk.........",".......kRRRReRReRRRRReRReRRRk......kCCCeeCCCCCCCeeCCk.........",".......kRRsRReeRRRRRRReeRRsRk......kCCCCCCCCCCCCCCCCk.........",".......kRRRRRRRRRRRRRRRRRRRRk......kCCCCCCCCCCCCCCCCk.........",".......kRRRRRRRRRRRRRRRRRRDDk.....kCCpppCCCmmCCCpppCCk........",".......kRRRpppRRRmmRRRpppRDDk....kCkCCCCCCCCCCCCCCCCkCk.......",".....kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk.....",".....kUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuk.....",".....UuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuu.....",".....uuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuU.....",".....uuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUu.....",".....uUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuu.....",".....UuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuu.....",".....uuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuU.....",".....uuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUu.....",".....uUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuu....."],["..............................................................","......................zzzz.zzz..................zzzz..........","........................z...z.....................z...........",".......................z...zzz...................z............","......................zzzz......................zzzz..........","..............................................................","..................G...........................................","..................G..................kkkkkkkkkkkkk............","............g.....g....g............MMMMMMMMMMMMMMk...........",".............gg..g.g.gg............kCCCCCCCCECCCCCCk..........",".............kkggggggkk............kCCCCCCCCECCCCCCCk.........","...........kkRRRGRRRGRRkk..........kCCCCCCCCECCCCCCCk.........","..........kRRRRRRRRRRRRRRk.........kCCCCCCCCECCCCCCCk.........",".........kRLRsRRRRRRRRRsRRk........kEEEEEEEEEEEEEEEEk.........","........kRLRRRRRRRRRRRRRRRRk.......kCCCCCCCCCCCCCCCCk.........","........kRLRRRRRRRRRRRRRRRRk.......kCCeCCeCCCCCeCCeCk.........",".......kRRRReRReRRRRReRReRRRk......kCCCeeCCCCCCCeeCCk.........",".......kRRsRReeRRRRRRReeRRsRk......kCCCCCCCCCCCCCCCCk.........",".......kRRRRRRRRRRRRRRRRRRRRk......kCCCCCCCCCCCCCCCCk.........",".......kRRRRRRRRRRRRRRRRRRDDk.....kCCpppCCCmmCCCpppCCk........",".......kRRRpppRRRmmRRRpppRDDk....kCkCCCCCCCCCCCCCCCCkCk.......",".....kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk.....",".....kUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuk.....",".....UuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuu.....",".....uuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuU.....",".....uuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUu.....",".....uUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuu.....",".....UuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuu.....",".....uuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuU.....",".....uuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUu.....",".....uUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuu....."]],"night_w":[["...........................zzz................................","............................z.................................","......................zzzz.zzz..................zzzz..........","........................z.........................z...........",".......................z................kk0000kk.z............",".................kggk.zzzz............kk77777777zzzz..........","................k44k.................k799977777777k...........","..............kk4444kk..............k77777777777777k..........","............gk11111111kg...........k8989898989898989k.........","...........k133311111111k..........k8989898989898989k.........","..........k11111111111111k.........kCCCCCCCCECCCCCCCk.........","..........k11111111111111k.........kCCCCCCCCECCCCCCCk.........",".........k2323232323232323k........kCCCCCCCCECCCCCCCk.........",".........k2323232323232323k........kEEEEEEEEEEEEEEEEk.........","........kRLRRRRRRRRRRRRRRRRk.......kCCCCCCCCCCCCCCCCk.........","........kRLRRRRRRRRRRRRRRRRk.......kCCeCCeCCCCCeCCeCk.........",".......kRRRReRReRRRRReRReRRRk......kCCCeeCCCCCCCeeCCk.........",".......kRRsRReeRRRRRRReeRRsRk......kCCCCCCCCCCCCCCCCk.........",".......kRRRRRRRRRRRRRRRRRRRRk......kCCCCCCCCCCCCCCCCk.........",".......kRRRRRRRRRRRRRRRRRRDDk.....kCCpppCCCmmCCCpppCCk........",".......kRRRpppRRRmmRRRpppRDDk....kCkCCCCCCCCCCCCCCCCkCk.......",".....kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk.....",".....kUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuk.....",".....UuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuu.....",".....uuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuU.....",".....uuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUu.....",".....uUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuu.....",".....UuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuu.....",".....uuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuU.....",".....uuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUu.....",".....uUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuu....."],["..............................................................","......................zzzz.zzz..................zzzz..........","........................z...z.....................z...........",".......................z...zzz...................z............","......................zzzz..............kk0000kkzzzz..........",".................kggk.................kk77777777kk............","................k44k.................k799977777777k...........","..............kk4444kk..............k77777777777777k..........","............gk11111111kg...........k8989898989898989k.........","...........k133311111111k..........k8989898989898989k.........","..........k11111111111111k.........kCCCCCCCCECCCCCCCk.........","..........k11111111111111k.........kCCCCCCCCECCCCCCCk.........",".........k2323232323232323k........kCCCCCCCCECCCCCCCk.........",".........k2323232323232323k........kEEEEEEEEEEEEEEEEk.........","........kRLRRRRRRRRRRRRRRRRk.......kCCCCCCCCCCCCCCCCk.........","........kRLRRRRRRRRRRRRRRRRk.......kCCeCCeCCCCCeCCeCk.........",".......kRRRReRReRRRRReRReRRRk......kCCCeeCCCCCCCeeCCk.........",".......kRRsRReeRRRRRRReeRRsRk......kCCCCCCCCCCCCCCCCk.........",".......kRRRRRRRRRRRRRRRRRRRRk......kCCCCCCCCCCCCCCCCk.........",".......kRRRRRRRRRRRRRRRRRRDDk.....kCCpppCCCmmCCCpppCCk........",".......kRRRpppRRRmmRRRpppRDDk....kCkCCCCCCCCCCCCCCCCkCk.......",".....kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk.....",".....kUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuk.....",".....UuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuu.....",".....uuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuU.....",".....uuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUu.....",".....uUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuu.....",".....UuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuu.....",".....uuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuU.....",".....uuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUu.....",".....uUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuuuUuu....."]],"hi5":[["..............................................................","..............................................................","..............................................................","..............................................................","................................S.............................","................G..............SwS............................","................G...............S.............................","..........g.....g....g.....S.........S.kkkkkkkkkkkkk..........","...........gg..g.g.gg.....SwS..k.k..SwSMMMMMMMMMMMMMk.........","...........kkggggggkk......S..kRkCk..SCCCCCCCCECCCCCCk........",".........kkRRRGRRRGRRkk......kRk.kCk.kCCCCCCCCECCCCCCCk.......","........kRRRRRRRRRRRRRRk.....kRk.kCk.kCCCCCCCCECCCCCCCk.......",".......kRLRsRRRRRRRRRsRRk...kRk..kCk.kCCCCCCCCECCCCCCCk.......","......kRLRRRRRRRRRRRRRRRRk.kRk....kCkkEEEEEEEEEEEEEEEEk.......","......kRLRRRRRRRRRRRRRRRRk.kRk.....kCkCCwweCCCCCCeCCCCk.......",".....kRRRRReeRRRRRRReeRRRRkRk......kCkCCeeeCCCCCCCeCCCk.......",".....kRRsReRReRRRRReRReRsRRk.......kCkCCeeeCCCCCCCCeCCk.......",".....kRRRRRRRRRRRRRRRRRRRRRk........kCCCeewCCCCCCCeCCCk.......",".....kRRRRRRRRRRRRRRRRRRDRk..........kCCCCCCCCCCCeCCCCk.......",".....kRRRpppRRmmmmRRpppRDDk..........kCpppCCmmmmCCpppCCk......","....kRkRRpppRRmttmRRpppsDk...........kCpppCCCCttCCpppCkCk.....","...kRkkRRRRRRRRmmRRRRRRDDk...........kCCCCCCCCtmCCCCCCkCk.....","...kRk.kRRRRRRRRRRRRRRDDk............kCCCCCCCCCCCCCCCCkk......","....k...kRRRRRRRRRRRRDDk.............kFFFFFFFFFFFFFFFFk.......",".........kRRsRRRRRRRsDk..............kffffffffffffffffk.......","..........kRRRRRRRRDDk...............knnnnnnnnnnnnnnnnk.......","...........kRRRRsRDDk.................kffffffffffffffk........","............kRRRRRDk...................kkkkkkkkkkkkkk.........",".............kRRRDk.......................kk.....kk...........","..............kkkk............................................",".............................................................."],["..............................................................","..............................................................","..............................................................","................................S.............................","...............................SwS............................","................G...............S.............................","................G.............................................","..........g.....g....g.........k.k.....kkkkkkkkkkkkk..........","...........gg..g.g.gg......S..kRkCk..SMMMMMMMMMMMMMMk.........","...........kkggggggkk.....SwSkRkkCk.SwSCCCCCCCECCCCCCk........",".........kkRRRGRRRGRRkk....S.kRk.kCk.SCCCCCCCCECCCCCCCk.......","........kRRRRRRRRRRRRRRk....kRk..kCk.kCCCCCCCCECCCCCCCk.......",".......kRLRsRRRRRRRRRsRRk...kRk...kCkkCCCCCCCCECCCCCCCk.......","......kRLRRRRRRRRRRRRRRRRk.kRk....kCkkEEEEEEEEEEEEEEEEk.......","......kRLRRRRRRRRRRRRRRRRkkRk......kCkCCwweCCCCCCeCCCCk.......",".....kRRRRReeRRRRRRReeRRRRkRk......kCkCCeeeCCCCCCCeCCCk.......",".....kRRsReRReRRRRReRReRsRRk........kCCCeeeCCCCCCCCeCCk.......",".....kRRRRRRRRRRRRRRRRRRRRRk........kCCCeewCCCCCCCeCCCk.......",".....kRRRRRRRRRRRRRRRRRRDRk..........kCCCCCCCCCCCeCCCCk.......",".....kRRRpppRRmmmmRRpppRDDk..........kCpppCCmmmmCCpppCCk......","....kRkRRpppRRmttmRRpppsDk...........kCpppCCCCttCCpppCkCk.....","...kRkkRRRRRRRRmmRRRRRRDDk...........kCCCCCCCCtmCCCCCCkCk.....","...kRk.kRRRRRRRRRRRRRRDDk............kCCCCCCCCCCCCCCCCkk......","....k...kRRRRRRRRRRRRDDk.............kFFFFFFFFFFFFFFFFk.......",".........kRRsRRRRRRRsDk..............kffffffffffffffffk.......","..........kRRRRRRRRDDk...............knnnnnnnnnnnnnnnnk.......","...........kRRRRsRDDk.................kffffffffffffffk........","............kRRRRRDk...................kkkkkkkkkkkkkk.........",".............kRRRDk.......................kk.....kk...........","..............kkkk............................................",".............................................................."]],"hi5_w":[["..............................................................","..............................................................","..............................................................","..............................................................","...............kggk.............S.........kk0000kk............","..............k44k.............SwS......kk77777777kk..........","............kk4444kk............S......k799977777777k.........","..........gk11111111kg.....S.........Sk77777777777777k........",".........k133311111111k...SwS..k.k..SwS989898989898989k.......","........k11111111111111k...S..kRkCk..S8989898989898989k.......","........k11111111111111k.....kRk.kCk.kCCCCCCCCECCCCCCCk.......",".......k2323232323232323k....kRk.kCk.kCCCCCCCCECCCCCCCk.......",".......k2323232323232323k...kRk..kCk.kCCCCCCCCECCCCCCCk.......","......kRLRRRRRRRRRRRRRRRRk.kRk....kCkkEEEEEEEEEEEEEEEEk.......","......kRLRRRRRRRRRRRRRRRRk.kRk.....kCkCCwweCCCCCCeCCCCk.......",".....kRRRRReeRRRRRRReeRRRRkRk......kCkCCeeeCCCCCCCeCCCk.......",".....kRRsReRReRRRRReRReRsRRk.......kCkCCeeeCCCCCCCCeCCk.......",".....kRRRRRRRRRRRRRRRRRRRRRk........kCCCeewCCCCCCCeCCCk.......",".....kRRRRRRRRRRRRRRRRRRDRk..........kCCCCCCCCCCCeCCCCk.......",".....kRRRpppRRmmmmRRpppRDDk..........kCpppCCmmmmCCpppCCk......","....kRkRRpppRRmttmRRpppsDk...........kCpppCCCCttCCpppCkCk.....","...kRkkRRRRRRRRmmRRRRRRDDk...........kCCCCCCCCtmCCCCCCkCk.....","...kRk.kR55655565556555Dk............kCCCCCCCCCCCCCCCCkk......","....k...kR565556555655Dk.............k!$$$!$$$!$$$!$$$k.......",".........kRRsRRRRRR55Dk..............k!$$$!$$$!$$$!$$$k.......","..........kRRRRRRRR55k...............knn$$nnnnnnnnnnnnk.......","...........kRRRRsRD55k................kf$$fffffffffffk........","............kRRRRRD66k.................k$$kkkkkkkkkkk.........",".............kRRRDkkk..................k!!kk.....kk...........","..............kkkk......................kk....................",".............................................................."],["..............................................................","..............................................................","..............................................................","................................S.............................","...............kggk............SwS........kk0000kk............","..............k44k..............S.......kk77777777kk..........","............kk4444kk...................k799977777777k.........","..........gk11111111kg.........k.k....k77777777777777k........",".........k133311111111k....S..kRkCk..S8989898989898989k.......","........k11111111111111k..SwSkRkkCk.SwS989898989898989k.......","........k11111111111111k...S.kRk.kCk.SCCCCCCCCECCCCCCCk.......",".......k2323232323232323k...kRk..kCk.kCCCCCCCCECCCCCCCk.......",".......k2323232323232323k...kRk...kCkkCCCCCCCCECCCCCCCk.......","......kRLRRRRRRRRRRRRRRRRk.kRk....kCkkEEEEEEEEEEEEEEEEk.......","......kRLRRRRRRRRRRRRRRRRkkRk......kCkCCwweCCCCCCeCCCCk.......",".....kRRRRReeRRRRRRReeRRRRkRk......kCkCCeeeCCCCCCCeCCCk.......",".....kRRsReRReRRRRReRReRsRRk........kCCCeeeCCCCCCCCeCCk.......",".....kRRRRRRRRRRRRRRRRRRRRRk........kCCCeewCCCCCCCeCCCk.......",".....kRRRRRRRRRRRRRRRRRRDRk..........kCCCCCCCCCCCeCCCCk.......",".....kRRRpppRRmmmmRRpppRDDk..........kCpppCCmmmmCCpppCCk......","....kRkRRpppRRmttmRRpppsDk...........kCpppCCCCttCCpppCkCk.....","...kRkkRRRRRRRRmmRRRRRRDDk...........kCCCCCCCCtmCCCCCCkCk.....","...kRk.kR55655565556555Dk............kCCCCCCCCCCCCCCCCkk......","....k...kR565556555655Dk.............k!$$$!$$$!$$$!$$$k.......",".........kRRsRRRRRR55Dk..............k!$$$!$$$!$$$!$$$k.......","..........kRRRRRRRR55k...............knn$$nnnnnnnnnnnnk.......","...........kRRRRsRD55k................kf$$fffffffffffk........","............kRRRRRD66k.................k$$kkkkkkkkkkk.........",".............kRRRDkkk..................k!!kk.....kk...........","..............kkkk......................kk....................",".............................................................."]]};
+const PAL={"k":"#2b1d2f","R":"#ef4b5f","D":"#c9334a","L":"#ff8a96","g":"#5fb36b","G":"#3c8a4a","s":"#ffe08a","C":"#8a5434","E":"#5a3220","M":"#b47a52","f":"#ff9fc0","F":"#e2709a","n":"#fff4f8","e":"#2b1d2f","w":"#ffffff","p":"#ff9fb2","m":"#2b1d2f","t":"#ff6f8f","h":"#ff3b6b","y":"#ffd23f","b":"#a9dcff","o":"#e4572e","z":"#8fa6ff","c":"#8b6bd6","q":"#ffffff","A":"#a50044","B":"#1d4fa0","u":"#8b6bd6","U":"#b59cf0","v":"#f6e9d4","l":"#c9b8a6","P":"#ffc94a","Q":"#e08a1e","K":"#4f8a5a","X":"#3c6e45","j":"#fffaf0","J":"#d8cfc0","S":"#ffd23f","N":"#6b4430","%":"#c99a5e","&":"#a3743f","*":"#d6453a","1":"#ff8fab","2":"#e96a8a","3":"#ffd0dc","4":"#fff4e6","5":"#5fb36b","6":"#fff4e6","7":"#8fdcc2","8":"#5fbfa0","9":"#c9f2e4","0":"#fff4e6","$":"#e0a15c","!":"#fff4e6"};
+let curScene="sunny",frame=0,lines=["",""],spk=0,hiT=null,curView="weather";
+function drawScene(){const fr=SCN[curScene]||SCN.sunny;$("petSvg").innerHTML=art(fr[frame%fr.length],PAL,0,0)}
+const still=matchMedia("(prefers-reduced-motion: reduce)").matches;
+if(!still)setInterval(()=>{frame^=1;drawScene()},650);
+function talk(){const b=$("bubble");b.textContent="";const i=document.createElement("i");i.className="who "+(spk?"c":"s");b.append(i,document.createTextNode(lines[spk]||""))}
+setInterval(()=>{spk^=1;talk()},3200);
+const LINES={morning:["早呀，今天也慢慢来","先喝口水再说～","伸个懒腰再出门"],day:["记得吃饭哦","累了就站起来走两步","肩膀放松一下～"],evening:["今天辛苦啦","泡个脚吧","晚饭想好吃什么了吗？"],night:["该睡觉啦 zZ","把今天写下来再睡？","手机放下，晚安～"]};
+const slot=hr<5?"night":hr<11?"morning":hr<18?"day":"evening";
+let li=0;
+function viewLine(v){
+  if(v==="weather"){const pl=getPlace(place);const d=pl&&pl.days&&pl.days.find(x=>x.date===tzDay(now,pl.tz));if(d)return `${pl.name}今天 ${d.lo}–${d.hi}°C`+(/雨/.test(d.c)?"，有雨带伞～":d.lo<=5?"，穿厚点！":"，"+String(d.c).split(/[，,]/)[0])}
+  if(v==="barca"){const n=(FEED.fixtures||[]).map(f=>new Date(f.at)).filter(d=>d>now).sort((a,b)=>a-b)[0];if(n){const h=(n-now)/3600e3;return h<30?"巴萨就快开踢了！":`还有 ${Math.round(h/24)} 天看巴萨`}}
+  if(v==="body")return"哪里酸酸的？记一下";
+  if(v==="journal")return"随便写两句也算数";
+  if(v==="eat")return eatReady?eatLine():"这周想去哪吃？";
+  if(v==="todo")return todoReady?todoLine():"这周要办什么？";
+  if(v==="shop")return shopReady?shopLine():"今天去哪家超市？";
+  return LINES[slot][0];
+}
+function say(t){$("bubble").textContent=t}
+function sceneFor(v){
+  if(v==="weather"&&place==="lv"&&hr<5)return["night","十二点了，该睡觉啦…","晚安，明天见～"];
+  if(v==="weather"){const pl=getPlace(place);const d=pl&&pl.days&&pl.days.find(x=>x.date===tzDay(now,pl.tz));const wet=d&&/雨/.test(d.c),cold=d&&d.lo<=5;const cn=pl?pl.name:"";return[wet?"rain":"sunny",viewLine(v),wet?(place==="lv"?"别怕，我来撑伞！":`${cn}在下雨，我来撑伞！`):cold?"太阳很好，就是有点冷～":"天气不错，出去走走？"]}
+  if(v==="barca")return["barca",viewLine(v),"巴萨加油！"];
+  if(v==="body")return["body","哪里酸酸的？记一下","摸摸头，不痛不痛～"];
+  if(v==="journal")return["journal","今天写点什么呢…","让我偷看一眼！"];
+  if(v==="eat")return["eat",viewLine(v),"我要吃甜点！"];
+  if(v==="shop")return["shop",viewLine(v),"袋子我来拎！"];
+  if(v==="todo")return["todo",viewLine(v),"做完一件打一个勾！"];
+  return["sunny",viewLine(v),"嗨～"]}
+function isWinter(){const pl=getPlace(place);return!!(pl&&(pl.days||[]).some(d=>d.lo<=10))}
+function setScene(v){curView=v||curView;if(hiT)return;const r=sceneFor(curView);curScene=r[0]+(isWinter()&&SCN[r[0]+"_w"]?"_w":"");lines=[r[1],r[2]];spk=0;drawScene();talk()}
+function cheer(l){clearTimeout(hiT);hiT=setTimeout(()=>{hiT=null;setScene()},3200);curScene="hi5"+(isWinter()?"_w":"");lines=l;spk=0;drawScene();talk();const p=$("pet");p.classList.remove("j");void p.offsetWidth;p.classList.add("j")}
+$("pet").addEventListener("click",()=>{clearTimeout(hiT);hiT=setTimeout(()=>{hiT=null;setScene()},2600);curScene="hi5"+(isWinter()?"_w":"");lines=["耶！","击掌！"];spk=0;drawScene();talk();const p=$("pet");p.classList.remove("j");void p.offsetWidth;p.classList.add("j")});
+const WALK={"dog":[["...........kbk..kbk...","...........kbbkkbbk...","...........kbtbbtbk...","k..........kbboobbk...","Ok........koowoowook..","bk........kooeooeookkk","kbk.......koooooobbbbe","kbbkkkkkkkkoppooposssb","kbbkbbbbbbbooooooosbkk",".kbbbbbbbbbbooooookttk",".kooooooooooookkkk.ktk","..kooooooooook......k.","...kooooooook.........","...kokokkkokok........","...kOkkOkkOkkOk.......","....k..k..k..k........"],["...........kbk..kbk...","...........kbbkkbbk...","...........kbtbbtbk...","k..........kbboobbk...","Ok........koowoowook..","bk........kooeooeookkk","kbk.......koooooobbbbe","kbbkkkkkkkkoppooposssb","kbbkbbbbbbbooooooosbkk",".kbbbbbbbbbbooooookttk",".kooooooooooookkkk.ktk","..kooooooooook......k.","...kooooooook.........","...kokokkkokok........","....kOOk..kOOk........",".....kk....kk........."]],"cat":[["..........k...k..",".........kckkkck.","..k......kpcccpk.",".kCk.....kccCCck.","kck..kkkkkccccck.","kckkkcccckceccek.","kckccCcCcCcWpWWk.",".kcccCcCcCcccck..",".kcccccccccckk...","..kcccccccck.....","...kcccccckck....","...kWkkWkWkkWk...","....k..k.k..k...."],["..........k...k..",".........kckkkck.",".k.......kpcccpk.","kCk......kccCCck.","ck...kkkkkccccck.","ck.kkcccckceccek.","kckccCcCcCcWpWWk.",".kcccCcCcCcccck..",".kcccccccccckk...","..kcccccccck.....","...kcccccckck....","....kWWkkkWWk....",".....kk...kk....."]]};
+const WALKP={"k":"#2b1d2f","o":"#d9893a","O":"#b86a24","b":"#3a2a2e","t":"#ff7f9a","e":"#120c10","w":"#fff1dc","c":"#f4a14a","C":"#d4752a","W":"#fff4e6","p":"#ff9fb2","s":"#f2b97a"};
+function drawYard(){const s=$("yard"),W=Math.max(60,Math.ceil(s.clientWidth/4)),H=24;s.setAttribute("viewBox",`0 0 ${W} ${H}`);s.style.setProperty("--yw",W+"px");
+  let seed=3;const r=()=>(seed=seed*16807%2147483647)/2147483647;let o=`<rect x="0" y="18" width="${W}" height="6" fill="#4aaa55"/><rect x="0" y="18" width="${W}" height="1" fill="#6cc46f"/>`;
+  for(let x=0;x<W;x++){if(r()<.35)o+=`<rect x="${x}" y="17" width="1" height="1" fill="#4aaa55"/>`;}
+  const fl=["#ff8fb0","#ffc94a","#ffffff","#b18cff"];for(let x=3;x<W-3;x+=4+(r()*9|0)){const c=fl[r()*4|0];o+=`<rect x="${x}" y="15" width="1" height="3" fill="#3f8a46"/><rect x="${x-1}" y="13" width="3" height="1" fill="${c}"/><rect x="${x}" y="12" width="1" height="3" fill="${c}"/><rect x="${x}" y="13" width="1" height="1" fill="#ffd24a"/>`}
+  const fA=art(WALK.dog[0],WALKP,0,3)+art(WALK.cat[0],WALKP,26,6),fB=art(WALK.dog[1],WALKP,0,3)+art(WALK.cat[1],WALKP,26,6);
+  o+=`<g class="dog"><g class="fa">${fA}</g><g class="fb">${fB}</g></g>`;s.innerHTML=o}
+const yro=new ResizeObserver(()=>drawYard());yro.observe($("yard"));
+
+/* ---------- tabs ---------- */
+const VIEWS=["weather","shop","todo","eat","barca","body","journal"];
+function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):"weather";
+  VIEWS.forEach(x=>{$("v-"+x).hidden=x!==v});
+  document.querySelectorAll(".nav a").forEach(a=>a.dataset.v===v?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));
+  if(v==="barca")drawTeam();
+  setScene(v);}
+addEventListener("hashchange",()=>{route();scrollTo(0,0)});
+
+/* ---------- pixel window scene ---------- */
+function scene(place,h,cond){
+  const W=160,H=90,s=$("scene");s.setAttribute("viewBox",`0 0 ${W} ${H}`);
+  const rainy=/雨/.test(cond),cloudy=/云|阴|雨/.test(cond),windy=/风/.test(cond),sh=place==="sh",gz=place==="gz";
+  const night=h<6||h>=18;
+  const P=night?["#14112b","#231b45","#3a2a5e","#5d3b70","#7a4a74"]:h<8?["#3b3a78","#7b4f92","#d0708a","#f39a78","#ffd39a"]:h<16?(cloudy?["#7d8aa3","#8f9bb2","#a2adc0","#b6bfce","#c9d0db"]:["#2f7fcf","#4d98dc","#6fb1e6","#97c9ee","#c3e2f4"]):["#2c2a6b","#64448a","#b65a7c","#ec7a5a","#ffb36b"];
+  let o="",seed=sh?11:7;const r=()=>(seed=seed*16807%2147483647)/2147483647;
+  P.forEach((c,i)=>o+=`<rect x="0" y="${i*12}" width="${W}" height="${i===4?H:12}" fill="${c}"/>`);
+  if(night&&!cloudy){for(let i=0;i<34;i++){const x=r()*W|0,y=r()*40|0;o+=`<rect class="${i%5?"":"tw"}" style="animation-delay:${(r()*2).toFixed(1)}s" x="${x}" y="${y}" width="1" height="1" fill="#fff6d8"/>`}}
+  if(!cloudy||!rainy){const cx=night?118:120,cy=night?16:18,R=7;
+    for(let y=-R;y<=R;y++)for(let x=-R;x<=R;x++){if(x*x+y*y>R*R)continue;if(night&&(x+3)**2+(y-2)**2<R*R*.8)continue;o+=`<rect x="${cx+x}" y="${cy+y}" width="1" height="1" fill="${night?"#fff1c2":"#ffd24a"}"/>`}}
+  if(cloudy){[[8,12,30],[50,8,40],[100,18,34],[134,6,26]].forEach(([x,y,w])=>{o+=`<rect x="${x}" y="${y}" width="${w}" height="6" fill="${night?"#3a2f55":"#e9edf3"}"/><rect x="${x+5}" y="${y-3}" width="${w-12}" height="3" fill="${night?"#4a3d68":"#f6f8fb"}"/>`})}
+  const dk=night?"#1a1430":"#5b4664",ed=night?"#2d2350":"#76607c",lit=()=>night?(r()<.15?"#ff7aa8":"#ffd66b"):"#c9e2ef";
+  const tower=(x,w,h,base)=>{const y=base-h;let t=`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${dk}"/><rect x="${x}" y="${y}" width="1" height="${h}" fill="${ed}"/>`;for(let yy=y+2;yy<base-2;yy+=3)for(let xx=x+1;xx<x+w-1;xx+=2)if(r()<(night?.45:.12))t+=`<rect x="${xx}" y="${yy}" width="1" height="1" fill="${lit()}"/>`;return t};
+  if(gz){
+    let m="";for(let x=0;x<W;x+=2){const h2=5+Math.round(3*Math.sin(x/13+1)+2*Math.sin(x/5));m+=`<rect x="${x}" y="${58-h2}" width="2" height="${h2+4}" fill="${night?"#24204a":"#8f9ab0"}"/>`}o+=m;
+    [[3,7,14],[11,6,20],[18,8,12],[27,6,24],[34,7,16],[44,8,19],[53,6,13],[60,7,22],[68,6,15],[86,7,18],[94,8,26],[123,7,20],[131,9,15],[140,6,23],[148,8,12],[156,6,17]].forEach(([x,w,h2])=>o+=tower(x,w,h2,62));
+    const T=112,top=12,bot=62;
+    for(let y=top;y<bot;y++){const t=(y-top)/(bot-top);const hw=t>0.42?1.4+2.8*((t-0.42)/0.58)**2:1.4+1.7*((0.42-t)/0.42)**2;const x0=Math.round(T-hw),x1=Math.round(T+hw);
+      const glow=night?((y>>1)%3===0?"#ff6fa3":(y>>1)%3===1?"#b18cff":"#ff9fc0"):((y>>1)%2?"#7e7896":"#9a94b0");const edge=night?"#7a3d8a":"#5e5874";
+      o+=`<rect x="${x0}" y="${y}" width="${Math.max(1,x1-x0)}" height="1" fill="${glow}"/><rect x="${x0}" y="${y}" width="1" height="1" fill="${edge}"/><rect x="${x1-1}" y="${y}" width="1" height="1" fill="${edge}"/>`}
+    o+=`<rect x="${T-1}" y="${top-3}" width="2" height="3" fill="${night?"#ff9fc0":"#b6b0c4"}"/><rect x="${T}" y="${top-11}" width="1" height="8" fill="${night?"#ffd6e6":"#a39cb5"}"/><rect x="${T}" y="${top-12}" width="1" height="1" fill="${night?"#ff3b6b":"#e4572e"}"/>`;
+    o+=`<rect x="0" y="62" width="${W}" height="22" fill="${night?"#1b2a4a":"#5f8a9a"}"/><rect x="0" y="62" width="${W}" height="1" fill="${night?"#2b3d66":"#7fa6b4"}"/>`;
+    for(let i=0;i<14;i++){const y=64+i*1.4|0;o+=`<rect x="${T-1+(i%2)}" y="${y}" width="${2+(i%3)}" height="1" fill="${night?(i%2?"#ff6fa3":"#b18cff"):"#c9c4d6"}" opacity=".6"/>`}
+    for(let i=0;i<34;i++){const x=r()*W|0;o+=`<rect x="${x}" y="${65+(r()*18|0)}" width="${2+(r()*4|0)}" height="1" fill="${night?(r()<.5?"#ffd66b":"#8fd3ff"):"#9dc4d0"}" opacity=".7"/>`}
+    o+=`<rect x="0" y="84" width="${W}" height="6" fill="${night?"#2f3a2c":"#6f8f5a"}"/><rect x="0" y="84" width="${W}" height="1" fill="${night?"#3f5238":"#8db070"}"/>`;
+    for(let x=4;x<W;x+=11)o+=`<rect x="${x}" y="80" width="1" height="4" fill="${night?"#3d2f2a":"#6b4f3a"}"/><rect x="${x-2}" y="78" width="5" height="2" fill="${night?"#2f5a45":"#4f8a5a"}"/>`;
+  }else if(!sh){
+    let m="";for(let x=0;x<W;x+=2){const h2=10+Math.round(6*Math.sin(x/17)+4*Math.sin(x/7+1));m+=`<rect x="${x}" y="${58-h2}" width="2" height="${h2+32}" fill="${night?"#2a2148":"#8e6b8f"}"/>`}o+=m;
+    m="";for(let x=0;x<W;x+=2){const h2=6+Math.round(4*Math.sin(x/11+2)+2*Math.sin(x/5));m+=`<rect x="${x}" y="${64-h2}" width="2" height="${h2+26}" fill="${night?"#3a2c55":"#a77d8a"}"/>`}o+=m;
+    [[30,6,14],[37,5,10],[43,7,20],[51,5,12],[57,8,24],[66,6,16],[73,5,11],[80,7,18],[88,6,13],[95,9,26],[105,6,15],[112,5,9],[118,7,17],[126,6,12]].forEach(([x,w,h2])=>o+=tower(x,w,h2,68));
+    o+=`<rect x="139" y="20" width="2" height="48" fill="${dk}"/><rect x="136" y="24" width="8" height="4" fill="${ed}"/><rect x="138" y="22" width="4" height="2" fill="${night?"#ff5f6d":"#e8e1ea"}"/>`;
+    o+=`<rect x="0" y="68" width="${W}" height="22" fill="${night?"#4a3346":"#d9a46c"}"/><rect x="0" y="68" width="${W}" height="2" fill="${night?"#5e4258":"#e8bd86"}"/>`;
+    for(let i=0;i<26;i++)o+=`<rect x="${r()*W|0}" y="${72+(r()*14|0)}" width="2" height="1" fill="${night?"#3a2838":"#c48d58"}"/>`;
+    const cc=night?"#2f5a45":"#4f8a5a";o+=`<rect x="14" y="58" width="4" height="22" fill="${cc}"/><rect x="9" y="64" width="3" height="8" fill="${cc}"/><rect x="9" y="70" width="5" height="2" fill="${cc}"/><rect x="20" y="62" width="3" height="7" fill="${cc}"/><rect x="18" y="67" width="5" height="2" fill="${cc}"/><rect x="15" y="58" width="1" height="20" fill="${night?"#3f7258":"#6fae75"}"/>`;
+  }else{
+    let m="";for(let x=0;x<W;x+=2){const h2=3+Math.round(2*Math.sin(x/9));m+=`<rect x="${x}" y="${60-h2}" width="2" height="${h2}" fill="${night?"#2a2148":"#9aa3b6"}"/>`}o+=m;
+    [[4,7,12],[12,6,18],[19,8,10],[30,6,22],[60,7,16],[68,6,12],[96,8,14],[105,6,20],[113,7,11],[121,9,17],[132,6,13],[140,8,19],[150,7,12]].forEach(([x,w,h2])=>o+=tower(x,w,h2,62));
+    o+=`<rect x="76" y="10" width="7" height="52" fill="${dk}"/><rect x="77" y="7" width="5" height="3" fill="${dk}"/><rect x="79" y="2" width="1" height="5" fill="${dk}"/><rect x="76" y="10" width="1" height="52" fill="${ed}"/>`;
+    for(let yy=12;yy<60;yy+=3)o+=`<rect x="78" y="${yy}" width="1" height="1" fill="${lit()}"/><rect x="81" y="${yy}" width="1" height="1" fill="${lit()}"/>`;
+    o+=`<rect x="86" y="18" width="7" height="44" fill="${dk}"/><rect x="88" y="16" width="3" height="2" fill="${dk}"/><rect x="88" y="21" width="3" height="3" fill="${P[0]}"/><rect x="86" y="18" width="1" height="44" fill="${ed}"/>`;
+    const ball=(cx,cy,R,c)=>{let b="";for(let y=-R;y<=R;y++)for(let x=-R;x<=R;x++)if(x*x+y*y<=R*R+1)b+=`<rect x="${cx+x}" y="${cy+y}" width="1" height="1" fill="${c}"/>`;return b};
+    const pk=night?"#ff6fa3":"#c9507e";
+    o+=`<rect x="45" y="8" width="1" height="54" fill="${dk}"/><rect x="43" y="40" width="1" height="22" fill="${dk}"/><rect x="48" y="40" width="1" height="22" fill="${dk}"/>`+ball(45,44,4,pk)+ball(45,28,3,pk)+ball(45,16,1,pk);
+    o+=`<rect x="0" y="62" width="${W}" height="28" fill="${night?"#1d2448":"#5d7f99"}"/><rect x="0" y="62" width="${W}" height="2" fill="${night?"#2b3462":"#7a9bb3"}"/>`;
+    for(let i=0;i<40;i++){const x=r()*W|0;o+=`<rect x="${x}" y="${65+(r()*20|0)}" width="${2+(r()*4|0)}" height="1" fill="${night?(r()<.5?"#ffd66b":"#ff7aa8"):"#9dbbd0"}" opacity=".7"/>`}
+    o+=`<rect x="0" y="84" width="${W}" height="6" fill="${night?"#3a2c40":"#8a7a6c"}"/><rect x="0" y="84" width="${W}" height="1" fill="${night?"#4c3a52":"#a39383"}"/>`;
+  }
+  if(windy)[[30,30],[86,40],[50,50]].forEach(([x,y])=>o+=`<rect x="${x}" y="${y}" width="12" height="1" fill="#ffffffaa"/><rect x="${x+14}" y="${y-1}" width="4" height="1" fill="#ffffffaa"/>`);
+  if(rainy){let g="";for(let i=0;i<60;i++)g+=`<rect x="${r()*W|0}" y="${(r()*100|0)-100}" width="1" height="3" fill="#bcd7ff"/>`;o+=`<g class="rain">${g}</g><g class="rain" style="animation-delay:-.45s">${g}</g>`}
+  s.innerHTML=o;
+}
+
+/* ---------- weather ---------- */
+let FEED=FEED0,place="lv";const LIVE={};
+try{const p=localStorage.getItem("hub.place");if(["lv","sh","gz"].includes(p))place=p}catch(e){}
+function renderWeather(){
+  const pl=getPlace(place);if(!pl)return;
+  document.querySelectorAll(".seg button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.p===pl.id)));
+  const tz=pl.tz,h=tzHour(now,tz),td=tzDay(now,tz),tm=tzDay(new Date(now.getTime()+864e5),tz);
+  const days=pl.days||[],focus=td;
+  const fd=days.find(d=>d.date===focus)||days[days.length-1]||{hi:"–",lo:"–",c:""};
+  $("wxTitle").textContent=`${pl.name} · ${fd.date===tm?"明天":fd.date===td?"今天":fd.date}`;
+  $("wxClock").textContent=`当地现在 ${fmtT(now,tz)}${td!==tzDay(now,LV)?"（已经是 "+(+td.slice(5,7))+"/"+(+td.slice(8))+"）":""}`;
+  $("wxT").textContent=`${fd.hi}°C`;$("wxC").textContent=fd.c||"";
+  $("wxNote").textContent=`最低 ${fd.lo}°C${fd.lo<=5?"，早晚很冷，穿厚外套":fd.lo<=10?"，早晚凉，带件外套":""}。${pl.note?pl.note+"。":""}`;
+  $("days").innerHTML=days.slice(0,4).map(d=>{const dt=new Date(d.date+"T12:00:00");return `<div class="day ${d.date===focus?"on":""}"><b>${d.date===td?"今天":WD[dt.getDay()]}</b><span class="num">${esc(d.hi)}°</span><span class="num lo">${esc(d.lo)}°</span><small>${esc(d.c)}</small></div>`}).join("");
+  const up=new Date(FEED.updated);$("wxSrc").textContent=LIVE[pl.id]?`来源：${pl.src}`:`来源：${pl.src||"—"}${isNaN(up)?"":` · 更新于 ${up.getMonth()+1}/${up.getDate()} ${fmtT(up)}`}`;
+  $("winLbl").setAttribute("aria-label",`窗外的${pl.name}`);
+  const cur=days.find(d=>d.date===td)||fd;scene(pl.id,h,fd.c||"");
+}
+document.querySelector(".seg").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;place=b.dataset.p;try{localStorage.setItem("hub.place",place)}catch(x){}renderWeather();if(typeof setScene==="function"&&curView)setScene()});
+
+/* ---------- Barça ---------- */
+function renderBarca(){
+  const fut=(FEED.fixtures||[]).map(f=>({...f,d:new Date(f.at)})).filter(f=>f.d>now-2*3600e3).sort((a,b)=>a.d-b.d);
+  const n=fut[0];
+  if(n){const h=Math.max(0,(n.d-now)/3600e3),cd=h<1?"开赛中":h<48?`${Math.round(h)}<small>小时后</small>`:`${Math.round(h/24)}<small>天后</small>`;
+    $("nextUp").innerHTML=`<div class="next"><div class="cd">${cd}</div><div><div class="who">${esc(n.a)} vs ${esc(n.b)}</div><div class="meta">${esc(n.comp)} · ${n.home?"主场":"客场"} · ${dayLabel(n.d)} <span class="nw">${fmtT(n.d)}</span></div></div></div>`}
+  else $("nextUp").innerHTML=`<p class="empty">最近没有排上的比赛。</p>`;
+  const rows=fut.slice(1).map(f=>`<li><span class="w">${dayLabel(f.d)} <span class="nw">${fmtT(f.d)}</span></span><span>${esc(f.a)} vs ${esc(f.b)} <span class="w">· ${esc(f.comp)}</span></span><span class="tag ${f.home?"h":""}">${f.home?"主场":"客场"}</span></li>`);
+  const res=(FEED.results||[]).map(x=>`<li><span class="w">${dayLabel(new Date(x.at))}</span><span class="sc">${esc(x.txt)}</span><span class="tag r">${esc(x.comp)}</span></li>`);
+  $("fx").innerHTML=rows.concat(res).join("");
+}
+let teamDrawn=false;
+function drawTeam(){
+  if(teamDrawn)return;teamDrawn=true;
+  const W=200,H=60,s=$("team");s.setAttribute("viewBox",`0 0 ${W} ${H}`);
+  const B="#a50044",G="#1d4fa0",N="#16213f";
+  const kids=[{x:16,skin:"#f2c9a0",hair:"#2a1a12",st:"short",keeper:true},{x:50,skin:"#c98d5e",hair:"#120c0a",st:"curly"},{x:84,skin:"#f5d3b3",hair:"#7a4a24",st:"long"},{x:118,skin:"#8d5a3b",hair:"#0f0a08",st:"buzz"},{x:152,skin:"#eac09a",hair:"#d9a441",st:"spike"}];
+  let o="";
+  const px=(x,y,w,h,c)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"/>`;
+  kids.forEach((k,i)=>{
+    const x=k.x,y=18;let g="";
+    g+=px(x+1,y+30,14,2,"#2f7a3a");
+    g+=px(x+4,y+24,3,5,k.skin)+px(x+9,y+24,3,5,k.skin)+px(x+4,y+26,3,3,k.keeper?"#2b2b2b":B)+px(x+9,y+26,3,3,k.keeper?"#2b2b2b":B)+px(x+3,y+29,4,2,"#111")+px(x+9,y+29,4,2,"#111");
+    g+=px(x+3,y+20,10,4,k.keeper?"#2b2b2b":N);
+    if(k.keeper){g+=px(x+2,y+13,12,8,"#f2c230")+px(x+2,y+13,12,1,"#ffd95a")+px(x,y+14,2,5,"#f2c230")+px(x+14,y+14,2,5,"#f2c230")+px(x-1,y+18,3,3,"#2e8b57")+px(x+14,y+18,3,3,"#2e8b57")}
+    else{for(let j=0;j<12;j+=2)g+=px(x+2+j,y+13,2,8,(j/2)%2?G:B);g+=px(x+2,y+13,12,1,"#f2c230");g+=px(x,y+14,2,4,B)+px(x+14,y+14,2,4,G)+px(x,y+18,2,2,k.skin)+px(x+14,y+18,2,2,k.skin);}
+    g+=px(x+2,y+2,12,11,k.skin)+px(x+1,y+5,1,4,k.skin)+px(x+14,y+5,1,4,k.skin);
+    if(k.st==="short")g+=px(x+2,y,12,3,k.hair)+px(x+2,y+3,2,2,k.hair);
+    if(k.st==="curly")g+=px(x+1,y-1,14,4,k.hair)+px(x+1,y+3,2,3,k.hair)+px(x+13,y+3,2,3,k.hair)+px(x+3,y-2,3,1,k.hair)+px(x+8,y-2,4,1,k.hair);
+    if(k.st==="long")g+=px(x+1,y,14,3,k.hair)+px(x+1,y+3,2,8,k.hair)+px(x+13,y+3,2,6,k.hair)+px(x+12,y+3,2,1,k.hair);
+    if(k.st==="buzz")g+=px(x+2,y+1,12,2,k.hair);
+    if(k.st==="spike")g+=px(x+2,y,12,3,k.hair)+px(x+3,y-2,2,2,k.hair)+px(x+7,y-3,2,3,k.hair)+px(x+11,y-2,2,2,k.hair);
+    g+=px(x+5,y+7,2,2,"#1a1020")+px(x+10,y+7,2,2,"#1a1020")+px(x+5,y+7,1,1,"#fff")+px(x+10,y+7,1,1,"#fff")+px(x+4,y+10,2,1,"#f08a8a")+px(x+11,y+10,2,1,"#f08a8a")+px(x+7,y+11,3,1,"#8a3b2a");
+    o+=`<g class="hop" style="animation-delay:${i*.24}s">${g}</g>`;
+  });
+  o+=`<g class="hop" style="animation-delay:.6s">${px(137,44,5,5,"#fff")+px(138,45,2,2,"#222")+px(140,47,1,1,"#222")}</g>`;
+  s.innerHTML=o;
+}
+function renderFeed(){renderWeather();renderBarca()}
+renderFeed();route();
+
+/* ---------- live weather via Open-Meteo (free, no key) ---------- */
+function getPlace(id){const base=(FEED.places||[]).find(p=>p.id===id)||(FEED.places||[])[0];if(!base)return null;const lv=LIVE[base.id];return lv?{...base,...lv}:base}
+const GEO={lv:[36.17,-115.14],sh:[31.23,121.47],gz:[23.13,113.26]};
+const WMO=c=>c===0?"晴":c<=2?"晴间多云":c===3?"阴":c<=48?"有雾":c<=55?"毛毛雨":c<=57?"冻毛毛雨":c<=63?"小雨到中雨":c<=65?"大雨":c<=67?"冻雨":c<=75?"有雪":c===77?"小冰粒":c<=81?"阵雨":c===82?"大阵雨":c<=86?"阵雪":"雷雨";
+async function loadWeather(){
+  await Promise.all(Object.entries(GEO).map(async([id,[la,lo]])=>{try{
+    const u=`https://api.open-meteo.com/v1/forecast?latitude=${la}&longitude=${lo}&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=4`;
+    const j=await (await fetch(u,{cache:"no-store"})).json();const d=j.daily;if(!d||!d.time)return;
+    const days=d.time.map((t,i)=>{const rp=(d.precipitation_probability_max||[])[i]||0;let c=WMO(+d.weather_code[i]);if(rp>=40&&!/雨|雪/.test(c))c+=`，降雨 ${rp}%`;return{date:String(t),hi:Math.round(+d.temperature_2m_max[i]),lo:Math.round(+d.temperature_2m_min[i]),c}});
+    const at=new Date();LIVE[id]={days,note:"",src:`Open-Meteo 实时 · ${pad(at.getHours())}:${pad(at.getMinutes())}`};
+  }catch(e){}}));
+  renderWeather();if(typeof setScene==="function")setScene();
+}
+loadWeather();setInterval(loadWeather,30*60*1000);
+/* ---------- Barça fixtures: data/feed.json, refreshed daily by Claude ---------- */
+fetch("data/feed.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{if(j&&Array.isArray(j.fixtures)){FEED={...FEED,fixtures:j.fixtures,results:j.results||FEED.results,updated:j.updated||FEED.updated};renderFeed()}}).catch(()=>{});
+
+/* ---------- storage: Firebase (shared by Cici & Mimi) ---------- */
+let mine=[],uid=null,col=null,loaded=false;
+async function put(item){
+  const i=mine.findIndex(x=>x.id===item.id);if(i>=0)mine[i]=item;else mine.push(item);renderMine();
+  if(col){try{await col.doc(item.id).set(item)}catch(e){$("store").textContent="保存失败，稍后再试"}}
+}
+async function del(id){mine=mine.filter(x=>x.id!==id);renderMine();if(col){try{await col.doc(id).delete()}catch(e){}}}
+(async()=>{const be=await window.FBReady;col=be.col;$("store").textContent="已登录 · "+be.name;
+  be.onItems(items=>{loaded=true;mine=items;$("store").textContent="已同步 · "+be.name;renderMine()},()=>{$("store").textContent="同步出错，刷新试试"})})();
+
+/* ---------- body log ---------- */
+const AREAS=["头","颈","肩","上背","下背","腰","髋","膝","脚踝","手腕","胃","睡眠","其他"];
+const lvCol=v=>v<=0?"#7aa37a":v<=3?"#d9b23a":v<=6?"#e4842e":"#d23a3a";
+let lv=null,picked=new Set();
+$("lv").innerHTML=Array.from({length:11},(_,i)=>`<button type="button" data-v="${i}" aria-pressed="false" aria-label="${i} 分">${i}</button>`).join("");
+$("areas").innerHTML=AREAS.map(a=>`<button type="button" class="chip" data-a="${a}" aria-pressed="false">${a}</button>`).join("");
+$("lv").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;lv=+b.dataset.v;$("lv").querySelectorAll("button").forEach(x=>{const on=+x.dataset.v===lv;x.setAttribute("aria-pressed",String(+x.dataset.v===lv));x.style.background=on?lvCol(lv):"";x.style.color=on?"#fff":""})});
+$("areas").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const a=b.dataset.a;picked.has(a)?picked.delete(a):picked.add(a);b.setAttribute("aria-pressed",String(picked.has(a)))});
+let bWho="cici";try{const w=localStorage.getItem("hub.bodywho");if(w==="cici"||w==="mimi")bWho=w}catch(e){}
+$("bWho").addEventListener("click",e=>{const b=e.target.closest("[data-w]");if(!b)return;bWho=b.dataset.w;try{localStorage.setItem("hub.bodywho",bWho)}catch(x){}renderMine()});
+$("bSave").addEventListener("click",()=>{
+  if(lv===null){$("bSave").textContent="先选分数";setTimeout(()=>$("bSave").textContent="记一笔",1400);return}
+  const t=new Date();put({id:"p-"+t.getTime(),kind:"pain",who:bWho,ts:t.getTime(),day:dkey(t),level:lv,areas:[...picked],note:$("bNote").value.trim()});
+  lv=null;picked.clear();$("bNote").value="";$("lv").querySelectorAll("button").forEach(x=>{x.setAttribute("aria-pressed","false");x.style.background="";x.style.color=""});$("areas").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed","false"));
+});
+$("bLogs").addEventListener("click",e=>{const b=e.target.closest("[data-del]");if(!b)return;if(b.dataset.sure){del(b.dataset.del)}else{b.dataset.sure="1";b.textContent="确认删";setTimeout(()=>{b.removeAttribute("data-sure");b.textContent="删"},2500)}});
+
+/* ---------- journal ---------- */
+const PROMPTS=["今天身体最先告诉你的是什么？","此刻你在哪里，周围有什么声音？","今天有一件事比预想的轻松，是哪件？","如果今天的情绪有颜色，是什么颜色？","你今天放下了什么？","今天哪一刻你是完全在场的？","有什么念头反复出现？它想要什么？","今天想对自己说的一句话。","现在最想休息的是身体哪个部位？","今天看见的一个小东西。"];
+const doy=Math.floor((now-new Date(now.getFullYear(),0,0))/864e5);
+$("jPrompt").textContent=PROMPTS[doy%PROMPTS.length];
+const MOODS=["平静","开心","还行","累","烦","低落"];let mood="";
+const AV={cici:["..g.gg..",".kgggk..","kRRRRRRk","kReRReRk","kRpRRpRk",".kRRRRk.","..kRRk..","...kk..."],mimi:[".kkkkkk.","kMMMMMMk","kCCCCCCk","kCeCCeCk","kpCCCCpk","kCCCCCCk","kffffffk",".kkkkkk."]};
+const AVP={k:"#2b1d2f",R:"#ef4b5f",g:"#5fb36b",e:"#2b1d2f",p:"#ff9fb2",M:"#b47a52",C:"#8a5434",f:"#ff9fc0"};
+const avSvg=w=>`<svg class="av" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true">${art(AV[w]||AV.cici,AVP,0,0)}</svg>`;
+const WHO={cici:"Cici",mimi:"Mimi"};
+let writer="cici";try{const w=localStorage.getItem("hub.writer");if(WHO[w])writer=w}catch(e){}
+let selDay=TODAY,calM=new Date(now.getFullYear(),now.getMonth(),1);
+function whoRow(){$("jWho").innerHTML=Object.keys(WHO).map(k=>`<button type="button" data-w="${k}" aria-pressed="${k===writer}">${avSvg(k)}${WHO[k]} 在写</button>`).join("");$("jLabel").textContent=`${WHO[writer]} 写下来`}
+whoRow();
+$("jWho").addEventListener("click",e=>{const b=e.target.closest("[data-w]");if(!b)return;writer=b.dataset.w;try{localStorage.setItem("hub.writer",writer)}catch(x){}whoRow()});
+$("moods").innerHTML=MOODS.map(m=>`<button type="button" class="chip" data-m="${m}" aria-pressed="false">${m}</button>`).join("");
+$("moods").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;mood=mood===b.dataset.m?"":b.dataset.m;$("moods").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.m===mood)))});
+try{const d=localStorage.getItem("hub.draft");if(d)$("jText").value=d}catch(e){}
+$("jText").addEventListener("input",()=>{try{localStorage.setItem("hub.draft",$("jText").value)}catch(e){}$("jSaved").textContent=`草稿 ${$("jText").value.replace(/\s/g,"").length} 字 · 还没贴进去`});
+const notes=()=>mine.filter(x=>(x.kind==="note"||x.kind==="journal")&&x.text&&x.text.trim()).map(x=>x.kind==="journal"?{...x,who:x.who||"cici",ts:x.ts||0}:x);
+function saveNote(){const txt=$("jText").value.trim();if(!txt){$("jSaved").textContent="先写点什么再贴～";return}
+  const t=Date.now();put({id:"n-"+t,kind:"note",day:TODAY,ts:t,who:writer,text:txt.slice(0,4000),mood});
+  $("jText").value="";try{localStorage.removeItem("hub.draft")}catch(e){}mood="";$("moods").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed","false"));
+  $("jSaved").innerHTML=`<span class="stamp">已贴好 ${pad(new Date(t).getHours())}:${pad(new Date(t).getMinutes())}</span>`;
+  selDay=TODAY;calM=new Date(now.getFullYear(),now.getMonth(),1);renderJournal();
+  cheer(writer==="cici"?["存好啦！","Cici 今天也很棒！"]:["Mimi 写好啦！","存好啦，抱抱～"])}
+$("jSave").addEventListener("click",saveNote);
+$("jText").addEventListener("keydown",e=>{if(e.key==="Enter"&&(e.metaKey||e.ctrlKey)){e.preventDefault();saveNote()}});
+$("cPrev").addEventListener("click",()=>{calM=new Date(calM.getFullYear(),calM.getMonth()-1,1);renderJournal()});
+$("cNext").addEventListener("click",()=>{calM=new Date(calM.getFullYear(),calM.getMonth()+1,1);renderJournal()});
+$("cGrid").addEventListener("click",e=>{const b=e.target.closest("[data-day]");if(!b||b.disabled)return;selDay=b.dataset.day;renderJournal()});
+$("dPage").addEventListener("click",e=>{const d=e.target.closest("[data-nd]");if(!d)return;if(d.dataset.sure)del(d.dataset.nd);else{d.dataset.sure="1";d.textContent="确认";setTimeout(()=>{if(d.isConnected){d.removeAttribute("data-sure");d.textContent="删"}},2500)}});
+function renderJournal(){
+  if(!$("cGrid"))return;
+  $("jLegend").innerHTML=`${avSvg("cici")}小草莓 = Cici 写过 ${avSvg("mimi")}小可可 = Mimi 写过`;
+  const ns=notes(),byDay={};ns.forEach(n=>{(byDay[n.day]=byDay[n.day]||new Set()).add(n.who||"cici")});
+  const y=calM.getFullYear(),m=calM.getMonth(),first=(new Date(y,m,1).getDay()+6)%7,dim=new Date(y,m+1,0).getDate();
+  $("cTitle").textContent=`${y} 年 ${m+1} 月`;
+  let g=["一","二","三","四","五","六","日"].map(w=>`<div class="wd">${w}</div>`).join("");
+  for(let i=0;i<first;i++)g+=`<button class="d out" disabled></button>`;
+  for(let d=1;d<=dim;d++){const k=`${y}-${pad(m+1)}-${pad(d)}`,ws=byDay[k],fut=k>TODAY;
+    g+=`<button type="button" class="d ${k===TODAY?"today":""} ${k===selDay?"sel":""}" data-day="${k}" ${fut?"disabled":""} aria-label="${m+1} 月 ${d} 日${ws?"，有日记":""}">${d}<span class="st">${ws?[...ws].sort().map(avSvg).join(""):""}</span></button>`}
+  $("cGrid").innerHTML=g;
+  const have=new Set(Object.keys(byDay));let s=0;for(let i=have.has(TODAY)?0:1;;i++){const d=new Date(now);d.setDate(now.getDate()-i);if(have.has(dkey(d)))s++;else break}$("streak").textContent=`连续 ${s} 天`;
+  const sd=new Date(selDay+"T12:00:00"),list=ns.filter(n=>n.day===selDay).sort((a,b)=>a.ts-b.ts);
+  const STAR='<svg class="deco" viewBox="0 0 5 5" shape-rendering="crispEdges" style="%"><path d="M2 0h1v1H2zM0 2h1v1H0zM4 2h1v1H4zM2 4h1v1H2zM1 1h3v3H1z" fill="#ffd23f"/><path d="M2 2h1v1H2z" fill="#fff"/></svg>';
+  const HRT='<svg class="deco" viewBox="0 0 5 4" shape-rendering="crispEdges" style="%"><path d="M0 0h2v1H0zM3 0h2v1H3zM0 1h5v1H0zM1 2h3v1H1zM2 3h1v1H2z" fill="#ff8fab"/></svg>';
+  const deco=STAR.replace("%","right:14px;top:16px")+HRT.replace("%","right:44px;top:30px;width:12px;height:10px")+STAR.replace("%","left:10px;bottom:8px;width:12px;height:12px")+HRT.replace("%","right:62px;bottom:4px;width:12px;height:10px")+STAR.replace("%","left:34px;bottom:4px;width:8px;height:8px");
+  $("dPage").innerHTML=deco+`<h3>${selDay===TODAY?"今天 · ":""}${sd.getMonth()+1} 月 ${sd.getDate()} 日 · ${WD[sd.getDay()]}</h3>`+(list.length?list.map(n=>`<div class="note">${avSvg(n.who||"cici")}<div><div class="t">${esc(n.text)}</div><div class="m">${esc(WHO[n.who]||"Cici")}${n.ts?` · ${pad(new Date(n.ts).getHours())}:${pad(new Date(n.ts).getMinutes())}`:""}${n.mood?" · "+esc(n.mood):""}</div></div><button type="button" class="x" data-nd="${esc(n.id)}">删</button></div>`).join(""):`<p class="empty" style="padding-bottom:10px">${selDay===TODAY?"今天还没有人写。写一句，点「贴进今天」。":"这天没有写。"}</p>`);
+}
+function renderMine(){renderShop();renderEat();renderTodo();
+  $("bWho").innerHTML=["cici","mimi"].map(k=>`<button type="button" data-w="${k}" aria-pressed="${k===bWho}">${avSvg(k)}${k==="cici"?"Cici":"Mimi"} 的</button>`).join("");
+  const pain=mine.filter(x=>x.kind==="pain"&&(x.who||"cici")===bWho).sort((a,b)=>b.ts-a.ts);
+  const st=[];for(let i=13;i>=0;i--){const d=new Date(now);d.setDate(now.getDate()-i);const k=dkey(d);const ps=pain.filter(p=>p.day===k);const m=ps.length?Math.max(...ps.map(p=>p.level)):null;st.push(`<i title="${d.getMonth()+1}/${d.getDate()}${m===null?" 没记":" 最高 "+m}" style="${m===null?"":"background:"+lvCol(m)}"></i>`)}
+  $("strip").innerHTML=st.join("");
+  $("bLogs").innerHTML=pain.length?pain.slice(0,6).map(p=>{const d=new Date(p.ts);return `<li>${avSvg(p.who||"cici")}<span class="lvl" style="background:${lvCol(p.level)}">${esc(p.level)}</span><span><span class="nw">${dayLabel(d)} ${pad(d.getHours())}:${pad(d.getMinutes())}</span> · ${esc((p.areas||[]).join("、")||"未选部位")}${p.note?`<br><span class="w" style="font-size:14px;color:var(--mute)">${esc(p.note)}</span>`:""}</span><button class="x" data-del="${esc(p.id)}">删</button></li>`}).join(""):`<li class="empty" style="display:block">还没有记录。选个分数、点个部位就能记。</li>`;
+  renderJournal();
+}
+renderMine();
+
+/* ---------- shopping ---------- */
+var shopReady;
+const STORES=[{k:"tj",n:"Trader Joe's",c:"#e4572e"},{k:"wf",n:"Whole Foods",c:"#4f8a5a"},{k:"costco",n:"Costco",c:"#1d4fa0"},{k:"walmart",n:"Walmart",c:"#5b8fd9"},{k:"hmart",n:"H Mart",c:"#a50044"},{k:"s168",n:"168",c:"#d9a441"},{k:"any",n:"随便哪家",c:"#8b7a88"}];
+const SN=k=>(STORES.find(x=>x.k===k)||STORES[STORES.length-1]);
+const QUICKS={tj:["蘑菇","小菠菜","鸡汤","香蕉","披萨","小汉堡","燕麦奶"],wf:["Acai 果泥包","披萨"],costco:["水","厨房纸","抽纸","洗衣液","柔顺剂","烘干纸","鸡蛋","小菠菜"],walmart:["姜蓉"],hmart:[],s168:[]};
+let sTab="all";
+try{const v=localStorage.getItem("hub.shoptab");if(v==="all"||STORES.some(x=>x.k===v&&x.k!=="any"))sTab=v}catch(e){}
+const wkStart=()=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return d.getTime()};
+const isDone=x=>!!x.doneAt&&(x.weekly?x.doneAt>=wkStart():true);
+const shopItems=()=>mine.filter(x=>x.kind==="shop"&&!(!x.weekly&&x.doneAt&&Date.now()-x.doneAt>7*864e5));
+function shopLine(){const it=shopItems(),left=it.filter(x=>!isDone(x)).length;return it.length?(left?`还有 ${left} 样没买`:"这周都买齐啦！"):"清单空空的～"}
+function addOne(name,store,weekly){name=String(name||"").trim().slice(0,60);if(!name)return false;
+  if(mine.some(x=>x.kind==="shop"&&x.name===name&&!isDone(x)))return false;
+  const t=Date.now()+Math.floor(Math.random()*1000);put({id:"s-"+t,kind:"shop",name,store,weekly:!!weekly,doneAt:null,addedAt:t});return true}
+function addMany(list){let n=0;(list||[]).forEach(x=>{if(addOne(x,"any",false))n++});return n}
+const row=x=>{const d=isDone(x);return `<li class="it ${d?"done":""}"><button type="button" class="ck" data-t="${esc(x.id)}" aria-pressed="${d}" aria-label="${d?"取消":"买到了"} ${esc(x.name)}"><span>${d?"✓":""}</span></button><button type="button" class="nm nmb" data-e="${esc(x.id)}">${esc(x.name)}</button><button type="button" class="wk" data-w="${esc(x.id)}" aria-pressed="${!!x.weekly}" aria-label="每周必买" title="每周必买">↻</button><button type="button" class="x" data-d="${esc(x.id)}">删</button></li>`};
+const sortIt=a=>a.sort((p,q)=>(isDone(p)-isDone(q))||(p.addedAt-q.addedAt));
+const grp=(st,its,title)=>{if(!its.length)return"";const left=its.filter(x=>!isDone(x)).length;return `<div class="grp"><h3><i style="background:${st.c}"></i>${esc(title||st.n)} <small>${left?`还差 ${left} 样`:"齐了"}</small></h3><ul class="items">${sortIt(its).map(row).join("")}</ul></div>`};
+function renderShop(){
+  if(!shopReady)return;
+  const ws=new Date(wkStart()),we=new Date(ws);we.setDate(ws.getDate()+6);
+  $("sWeek").textContent=`${ws.getMonth()+1}/${ws.getDate()} – ${we.getMonth()+1}/${we.getDate()} · 先点超市再加东西`;
+  const all=shopItems(),leftIn=k=>all.filter(x=>!isDone(x)&&(k==="all"||x.store===k)).length;
+  $("sTabs").innerHTML=[{k:"all",n:"全部",c:"transparent"}].concat(STORES.filter(x=>x.k!=="any")).map(st=>{const l=leftIn(st.k);return `<button type="button" class="stab" data-f="${st.k}" aria-pressed="${st.k===sTab}">${st.k==="all"?"":`<i style="background:${st.c}"></i>`}${esc(st.n)}${l?`<b>${l}</b>`:""}</button>`}).join("");
+  $("sIn").placeholder=sTab==="all"?"要买什么？（不分超市）":`在 ${SN(sTab).n} 要买什么？`;
+  const vis=sTab==="all"?all:all.filter(x=>x.store===sTab||x.store==="any");
+  const done=vis.filter(isDone).length;
+  $("sBar").style.width=vis.length?`${Math.round(done/vis.length*100)}%`:"0";
+  $("sProg").textContent=vis.length?`已买 ${done} / ${vis.length}`:"";
+  let html="";
+  if(sTab==="all")html=STORES.map(st=>grp(st,all.filter(x=>(x.store||"any")===st.k))).join("");
+  else{const st=SN(sTab),mineS=all.filter(x=>x.store===sTab);html=(mineS.length?`<ul class="items">${sortIt(mineS).map(row).join("")}</ul>`:"")+grp(SN("any"),all.filter(x=>x.store==="any"),"哪家都能买的");}
+  const qs=sTab==="all"?[]:quickList(sTab),open=new Set(all.filter(x=>!isDone(x)).map(x=>x.name));
+  const chipsQ=qs.map(q=>qEdit?`<button type="button" class="chip qx" data-qx="${esc(q)}">× ${esc(q)}</button>`:`<button type="button" class="chip" data-q="${esc(q)}" ${open.has(q)?'aria-pressed="true" disabled':""}>${open.has(q)?"✓ ":"+ "}${esc(q)}</button>`).join("");
+  const tail=qEdit?`<button type="button" class="chip qdone" data-qdone="1">完成</button>`:`<button type="button" class="chip qadd" data-qadd="1" aria-label="加一个常买的">＋</button>`;
+  const quick=sTab==="all"?`<p class="wkhint">点上面的超市，会出现那家常买的东西，点一下就加。</p>`:`<div class="lbl qlbl">${qEdit?`整理 ${esc(SN(sTab).n)} 的常买：点 × 删掉，好了点「完成」`:`${esc(SN(sTab).n)} 常买：点一下加进清单，最后的 ＋ 可以添新的${qs.length?' · <button type="button" class="lk" data-qedit="1">整理</button>':""}`}</div><div class="quick" id="qRow">${chipsQ}${tail}</div>`;
+  $("sQuickBox").innerHTML=quick;
+  $("sList").innerHTML=html?html+`<p class="wkhint">点 ↻ 变成每周必买：买完下周一自动回到清单。</p>`:`<p class="empty">${sTab==="all"?"清单是空的。":`${esc(SN(sTab).n)} 还没有要买的。`}</p>`;
+  if(location.hash==="#shop")setScene("shop");
+}
+function doAdd(){const v=$("sIn").value;if(addOne(v,sTab==="all"?"any":sTab,false)){$("sIn").value="";$("sMsg").textContent=""}else if(v.trim())$("sMsg").textContent="清单里已经有这个了。";$("sIn").focus()}
+$("sAdd").addEventListener("click",doAdd);
+$("sIn").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.isComposing){e.preventDefault();doAdd()}});
+$("sTabs").addEventListener("click",e=>{const b=e.target.closest("[data-f]");if(!b)return;sTab=b.dataset.f;try{localStorage.setItem("hub.shoptab",sTab)}catch(x){}$("sMsg").textContent="";renderShop()});
+let qEdit=false;
+function quickCfg(st){return mine.find(x=>x.id==="qk-"+st)||{id:"qk-"+st,kind:"quickcfg",store:st,add:[],rm:[]}}
+function quickList(st){const c=quickCfg(st),rm=new Set(c.rm||[]);const base=(QUICKS[st]||[]).filter(q=>!rm.has(q));(c.add||[]).forEach(q=>{if(!base.includes(q))base.push(q)});return base}
+function quickAdd(st,name){name=String(name||"").trim().slice(0,40);if(!name)return;const c=quickCfg(st);const add=(c.add||[]).filter(q=>q!==name),rm=(c.rm||[]).filter(q=>q!==name);if(!(QUICKS[st]||[]).includes(name))add.push(name);put({...c,add,rm,ts:Date.now()})}
+function quickRemove(st,name){const c=quickCfg(st);const add=(c.add||[]).filter(q=>q!==name),rm=new Set(c.rm||[]);if((QUICKS[st]||[]).includes(name))rm.add(name);put({...c,add,rm:[...rm],ts:Date.now()})}
+$("sQuickBox").addEventListener("click",e=>{
+  const st=sTab;if(st==="all")return;
+  const q=e.target.closest("[data-q]"),x=e.target.closest("[data-qx]"),a=e.target.closest("[data-qadd]"),ed=e.target.closest("[data-qedit]"),dn=e.target.closest("[data-qdone]");
+  if(q&&!q.disabled){addOne(q.dataset.q,st,false);return}
+  if(x){quickRemove(st,x.dataset.qx);return}
+  if(ed){qEdit=true;renderShop();return}
+  if(dn){qEdit=false;renderShop();return}
+  if(a){const w=document.createElement("span");w.className="ined qin";const inp=document.createElement("input");inp.type="text";inp.maxLength=40;inp.placeholder="常买的东西";const ok=document.createElement("button");ok.type="button";ok.className="more";ok.textContent="加";w.append(inp,ok);a.replaceWith(w);inp.focus();
+    let done=false;const commit=()=>{if(done)return;done=true;const v=inp.value.trim();if(v)quickAdd(st,v);else renderShop()};
+    inp.addEventListener("keydown",ev=>{if(ev.key==="Enter"&&!ev.isComposing){ev.preventDefault();commit()}else if(ev.key==="Escape"){done=true;renderShop()}});
+    inp.addEventListener("blur",()=>setTimeout(commit,120));ok.addEventListener("pointerdown",ev=>ev.preventDefault());ok.addEventListener("click",commit)}
+});
+$("sList").addEventListener("click",e=>{
+  const t=e.target.closest("[data-t]"),w=e.target.closest("[data-w]"),d=e.target.closest("[data-d]"),q=e.target.closest("[data-q]");
+  if(q){addOne(q.dataset.q,sTab==="all"?"any":sTab,false)}
+  else if(t){const x=mine.find(i=>i.id===t.dataset.t);if(x)put({...x,doneAt:isDone(x)?null:Date.now()})}
+  else if(w){const x=mine.find(i=>i.id===w.dataset.w);if(x){put({...x,weekly:!x.weekly});$("sMsg").textContent=x.weekly?`「${x.name}」不再每周必买。`:`「${x.name}」设成每周必买了。`}}
+  else if(d){if(d.dataset.sure)del(d.dataset.d);else{d.dataset.sure="1";d.textContent="确认";setTimeout(()=>{if(d.isConnected){d.removeAttribute("data-sure");d.textContent="删"}},2500)}}
+});
+$("sClear").addEventListener("click",()=>{const gone=mine.filter(x=>x.kind==="shop"&&!x.weekly&&x.doneAt);gone.forEach(x=>del(x.id));$("sMsg").textContent=gone.length?`清掉了 ${gone.length} 样。每周必买的会留着。`:"没有要清的。"});
+$("sCopy").addEventListener("click",async()=>{
+  const left=shopItems().filter(x=>!isDone(x));if(!left.length){$("sMsg").textContent="都买齐了，没有要复制的。";return}
+  const txt=STORES.map(st=>{const n=left.filter(x=>(x.store||"any")===st.k).map(x=>x.name);return n.length?`【${st.n}】${n.join("、")}`:""}).filter(Boolean).join("\n");
+  try{await navigator.clipboard.writeText(txt);$("sMsg").textContent="复制好了，可以直接贴到微信里。"}catch(e){$("sMsg").textContent="这里复制不了：\n"+txt}
+});
+shopReady=true;renderShop();
+
+/* ---------- eating out ---------- */
+var eatReady;
+const RTAGS=["中餐","火锅","日料","韩餐","西餐","东南亚","烧烤","甜品","其他"];
+let rTag="all",rolled=null;
+const rests=()=>mine.filter(x=>x.kind==="rest").sort((a,b)=>a.addedAt-b.addedAt);
+const wkKey=()=>{const d=new Date(wkStart());return dkey(d)};
+function thisPickRest(){const pk=mine.find(x=>x.id==="rp-"+wkKey());return pk?mine.find(x=>x.id===pk.restId):null}
+const ago=ts=>{if(!ts)return"";const d=Math.floor((Date.now()-ts)/864e5);return d<1?"今天去过":d<2?"昨天去过":`${d} 天前去过`};
+function eatLine(){const r=thisPickRest();return r?`这周去 ${r.name}！`:(rests().length?"这周想去哪吃？":"先加几家常去的店～")}
+function roll(){const pool=rests().filter(r=>rTag==="all"||r.tag===rTag);if(!pool.length)return null;
+  const pk=thisPickRest(),w=pool.map(r=>(r.last?Math.min(60,(Date.now()-r.last)/864e5):45)+5+(pk&&pk.id===r.id?-4:0));
+  let t=Math.random()*w.reduce((a,b)=>a+b,0);for(let i=0;i<pool.length;i++){t-=w[i];if(t<=0)return pool[i]}return pool[pool.length-1]}
+const PLATE='<svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><rect x="1" y="6" width="10" height="2" fill="#fffaf0"/><rect x="2" y="8" width="8" height="2" fill="#fffaf0"/><rect x="1" y="6" width="10" height="1" fill="#2b1d2f" opacity=".2"/><rect x="3" y="3" width="6" height="3" fill="#e4572e"/><rect x="4" y="2" width="4" height="1" fill="#ffc94a"/><rect x="5" y="4" width="1" height="1" fill="#ffc94a"/><rect x="10" y="0" width="1" height="6" fill="#8a5434"/><rect x="11" y="0" width="1" height="6" fill="#8a5434"/></svg>';
+function renderEat(){
+  if(!eatReady)return;
+  const all=rests(),pr=thisPickRest(),shown=rolled&&mine.some(x=>x.id===rolled)?mine.find(x=>x.id===rolled):pr;
+  const ws=new Date(wkStart()),we=new Date(ws);we.setDate(ws.getDate()+6);
+  $("eWeek").textContent=`${ws.getMonth()+1}/${ws.getDate()} – ${we.getMonth()+1}/${we.getDate()} · 从常去的店里摇一家，定了就点「就它了」`;
+  if(!all.length)$("ePick").innerHTML=`${PLATE}<div><div class="nm2">还没有店</div><div class="st">在下面加几家你们常去的，就能摇了。</div></div>`;
+  else if(!shown)$("ePick").innerHTML=`${PLATE}<div><div class="nm2">这周还没定</div><div class="st">点一下，按最近没去的优先摇</div><div class="row"><button class="btn go sm" data-e="roll">摇一家</button></div></div>`;
+  else{const isP=pr&&pr.id===shown.id;
+    $("ePick").innerHTML=`${PLATE}<div><div class="nm2">${esc(shown.name)}<span class="tagb">${esc(shown.tag||"其他")}</span></div><div class="st">${isP?"这周就去这家 ✓":"摇到了这家"}${ago(shown.last)?" · "+ago(shown.last):""}${shown.n?` · 记了 ${esc(shown.n)} 次`:""}</div><div class="row">${isP?"":`<button class="btn go sm" data-e="pick" data-id="${esc(shown.id)}">就它了</button>`}<button class="btn sm" data-e="roll">${isP?"换一家":"再摇"}</button><button class="btn sm" data-e="went" data-id="${esc(shown.id)}">吃过了</button></div></div>`}
+  const tags=[...new Set(all.map(r=>r.tag||"其他"))];
+  if(rTag!=="all"&&!tags.includes(rTag))rTag="all";
+  $("eTags").innerHTML=all.length?["all"].concat(tags).map(t=>`<button type="button" class="chip" data-tg="${esc(t)}" aria-pressed="${t===rTag}">${t==="all"?"全部":esc(t)}</button>`).join(""):"";
+  const vis=all.filter(r=>rTag==="all"||(r.tag||"其他")===rTag).sort((a,b)=>(a.last||0)-(b.last||0));
+  $("eList").innerHTML=vis.length?vis.map(r=>`<li class="${pr&&pr.id===r.id?"on":""}"><span><span class="nm">${esc(r.name)}</span><span class="tagb">${esc(r.tag||"其他")}</span><span class="meta">${ago(r.last)||"常去的店"}${r.n?` · 记了 ${esc(r.n)} 次`:""}</span></span><button type="button" class="btn sm" data-e="pick" data-id="${esc(r.id)}">${pr&&pr.id===r.id?"本周 ✓":"选这家"}</button><button type="button" class="x" data-e="del" data-id="${esc(r.id)}">删</button></li>`).join(""):`<li class="empty" style="display:block">还没有店。加几家常去的吧，比如你们最爱的那家火锅。</li>`;
+  if(location.hash==="#eat")setScene("eat");
+}
+function eatAction(e){const b=e.target.closest("[data-e]");if(!b)return;const k=b.dataset.e,id=b.dataset.id;
+  if(k==="roll"){const r=roll();if(!r){$("eMsg").textContent=rTag==="all"?"先加几家店再摇。":"这个类型还没有店。";return}rolled=r.id;$("eMsg").textContent="";renderEat();const p=$("pet");p.classList.remove("j");void p.offsetWidth;p.classList.add("j")}
+  else if(k==="pick"){put({id:"rp-"+wkKey(),kind:"restpick",week:wkKey(),restId:id,ts:Date.now()});rolled=null;$("eMsg").textContent="定好了，这周就去这家！"}
+  else if(k==="went"){const r=mine.find(x=>x.id===id);if(r){put({...r,last:Date.now(),n:(r.n||0)+1});if(!thisPickRest())put({id:"rp-"+wkKey(),kind:"restpick",week:wkKey(),restId:id,ts:Date.now()});$("eMsg").textContent=`记下了：今天吃了 ${r.name}。`}}
+  else if(k==="del"){if(b.dataset.sure){del(id);if(rolled===id)rolled=null}else{b.dataset.sure="1";b.textContent="确认";setTimeout(()=>{if(b.isConnected){b.removeAttribute("data-sure");b.textContent="删"}},2500)}}
+}
+$("ePick").addEventListener("click",eatAction);$("eList").addEventListener("click",eatAction);
+$("eTags").addEventListener("click",e=>{const b=e.target.closest("[data-tg]");if(!b)return;rTag=b.dataset.tg;rolled=null;renderEat()});
+$("eTag").innerHTML=RTAGS.map(t=>`<option>${t}</option>`).join("");
+function addRest(){const n=$("eIn").value.trim().slice(0,40);if(!n)return;if(rests().some(r=>r.name===n)){$("eMsg").textContent="这家已经在里面了。";return}
+  const t=Date.now();put({id:"r-"+t,kind:"rest",name:n,tag:$("eTag").value,addedAt:t,last:null,n:0});$("eIn").value="";$("eMsg").textContent=`加了「${n}」。`}
+$("eAdd").addEventListener("click",addRest);
+$("eIn").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.isComposing){e.preventDefault();addRest()}});
+eatReady=true;renderEat();
+
+/* ---------- to-do ---------- */
+var todoReady;
+const WDN=["周一","周二","周三","周四","周五","周六","周日"];
+const tIdx=(now.getDay()+6)%7;
+const todos=()=>mine.filter(x=>x.kind==="todo"&&!(!x.weekly&&x.doneAt&&Date.now()-x.doneAt>7*864e5));
+const tDone=x=>!!x.doneAt&&(x.weekly?x.doneAt>=wkStart():true);
+const tLate=x=>!tDone(x)&&((!x.weekly&&(x.week||0)<wkStart())||(x.day>=0&&x.day<tIdx));
+function todoCounts(){const a=todos();return{left:a.filter(x=>!tDone(x)).length,late:a.filter(tLate).length,all:a.length}}
+function todoLine(){const c=todoCounts(),td=todos().filter(x=>!tDone(x)&&x.day===tIdx);return c.late?`有 ${c.late} 件过期了！`:td.length?`今天要做：${td[0].name}`:c.left?`这周还有 ${c.left} 件事`:(c.all?"这周都办完啦！":"这周要办什么？")}
+const tRow=x=>{const d=tDone(x),late=tLate(x),lab=x.day>=0?(x.day===tIdx?"今天":WDN[x.day]):((!x.weekly&&(x.week||0)<wkStart())?"上周":"");
+  return `<li class="it ${d?"done":""}"><button type="button" class="ck" data-t="${esc(x.id)}" aria-pressed="${d}" aria-label="${d?"取消":"做完了"} ${esc(x.name)}"><span>${d?"✓":""}</span></button><button type="button" class="nm nmb" data-e="${esc(x.id)}">${esc(x.name)}</button>${lab?`<span class="tdue ${late?"late":x.day===tIdx?"today":""}">${lab}</span>`:"<span></span>"}<button type="button" class="wk" data-w="${esc(x.id)}" aria-pressed="${!!x.weekly}" aria-label="每周都要做" title="每周都要做">↻</button><button type="button" class="x" data-d="${esc(x.id)}">删</button></li>`};
+function renderTodo(){
+  if(!todoReady)return;
+  const ws=new Date(wkStart()),we=new Date(ws);we.setDate(ws.getDate()+6);
+  $("tWeek").textContent=`${ws.getMonth()+1}/${ws.getDate()} – ${we.getMonth()+1}/${we.getDate()} · 点 ↻ 变成每周都要做的事`;
+  const a=todos(),done=a.filter(tDone),open=a.filter(x=>!tDone(x));
+  const late=open.filter(tLate),today=open.filter(x=>!tLate(x)&&x.day===tIdx),next=open.filter(x=>!tLate(x)&&x.day>tIdx).sort((p,q)=>p.day-q.day),any=open.filter(x=>!tLate(x)&&x.day<0);
+  const g=(title,list,c)=>list.length?`<div class="grp"><h3><i style="background:${c}"></i>${title} <small>${list.length} 件</small></h3><ul class="items">${list.sort((p,q)=>(p.day-q.day)||(p.addedAt-q.addedAt)).map(tRow).join("")}</ul></div>`:"";
+  $("tList").innerHTML=a.length?g("过期没做",late,"#e4572e")+g("今天",today,"#5cc3cf")+g("这周接下来",next,"#8b6bd6")+g("哪天都行",any,"#d9a441")+g("做完了",done,"#4f8a5a"):`<p class="empty">这周还没有待办。写一件要办的事，选哪天（也可以不选），点加。</p>`;
+  $("tBar").style.width=a.length?`${Math.round(done.length/a.length*100)}%`:"0";
+  $("tProg").textContent=a.length?`做完 ${done.length} / ${a.length}`:"";
+  if(location.hash==="#todo")setScene("todo");
+}
+$("tDay").innerHTML=`<option value="-1">哪天都行</option>`+WDN.map((n,i)=>`<option value="${i}" ${i<tIdx?"disabled":""}>${i===tIdx?"今天":n}</option>`).join("");
+function addTodo(){const n=$("tIn").value.trim().slice(0,80);if(!n)return;const t=Date.now()+Math.floor(Math.random()*1000);
+  put({id:"t-"+t,kind:"todo",name:n,day:+$("tDay").value,weekly:false,doneAt:null,addedAt:t,week:wkStart()});$("tIn").value="";$("tMsg").textContent="";$("tIn").focus()}
+$("tAdd").addEventListener("click",addTodo);
+$("tIn").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.isComposing){e.preventDefault();addTodo()}});
+$("tList").addEventListener("click",e=>{
+  const t=e.target.closest("[data-t]"),w=e.target.closest("[data-w]"),d=e.target.closest("[data-d]");
+  if(t){const x=mine.find(i=>i.id===t.dataset.t);if(x)put({...x,doneAt:tDone(x)?null:Date.now()})}
+  else if(w){const x=mine.find(i=>i.id===w.dataset.w);if(x){put({...x,weekly:!x.weekly,week:wkStart()});$("tMsg").textContent=x.weekly?`「${x.name}」不再每周重复。`:`「${x.name}」变成每周都要做了，每周一自动回来。`}}
+  else if(d){if(d.dataset.sure)del(d.dataset.d);else{d.dataset.sure="1";d.textContent="确认";setTimeout(()=>{if(d.isConnected){d.removeAttribute("data-sure");d.textContent="删"}},2500)}}
+});
+$("tClear").addEventListener("click",()=>{const gone=mine.filter(x=>x.kind==="todo"&&!x.weekly&&x.doneAt);gone.forEach(x=>del(x.id));$("tMsg").textContent=gone.length?`清掉了 ${gone.length} 件。每周重复的会留着。`:"没有要清的。"});
+todoReady=true;renderTodo();
+
+/* ---------- edit dialog for shop + to-do items ---------- */
+let edId=null,edWk=false;
+function openEdit(id){const x=mine.find(i=>i.id===id);if(!x)return;edId=id;edWk=!!x.weekly;
+  const shop=x.kind==="shop";
+  $("mT").textContent=shop?"编辑要买的":"编辑待办";
+  $("mName").value=x.name||"";
+  $("mSelL").textContent=shop?"在哪家买":"哪天做";
+  $("mSel").innerHTML=shop?STORES.map(st=>`<option value="${st.k}">${esc(st.n)}</option>`).join(""):`<option value="-1">哪天都行</option>`+WDN.map((n,i)=>`<option value="${i}">${i===tIdx?"今天（"+n+"）":n}</option>`).join("");
+  $("mSel").value=shop?(x.store||"any"):String(x.day??-1);
+  $("mWk").textContent=shop?"↻ 每周必买":"↻ 每周都要做";$("mWk").setAttribute("aria-pressed",String(edWk));
+  $("mDel").textContent="删掉";$("mDel").removeAttribute("data-sure");
+  $("mdl").hidden=false;setTimeout(()=>$("mName").focus(),30)}
+function closeEdit(){$("mdl").hidden=true;edId=null}
+$("mWk").addEventListener("click",()=>{edWk=!edWk;$("mWk").setAttribute("aria-pressed",String(edWk))});
+$("mCancel").addEventListener("click",closeEdit);
+$("mdl").addEventListener("click",e=>{if(e.target===$("mdl"))closeEdit()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("mdl").hidden)closeEdit()});
+function saveEdit(){const x=mine.find(i=>i.id===edId);if(!x){closeEdit();return}
+  const name=$("mName").value.trim().slice(0,80);if(!name){$("mName").focus();return}
+  const upd={...x,name,weekly:edWk};
+  if(x.kind==="shop")upd.store=$("mSel").value;else{upd.day=+$("mSel").value;if(!x.weekly&&edWk)upd.week=wkStart();if(upd.day!==x.day&&!x.weekly)upd.week=wkStart()}
+  put(upd);closeEdit()}
+$("mOk").addEventListener("click",saveEdit);
+$("mName").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.isComposing){e.preventDefault();saveEdit()}});
+$("mDel").addEventListener("click",()=>{const b=$("mDel");if(b.dataset.sure){del(edId);closeEdit()}else{b.dataset.sure="1";b.textContent="确认删掉"}});
+function rerenderLists(){renderShop();renderTodo()}
+function startInline(b){const id=b.dataset.e,x=mine.find(i=>i.id===id);if(!x)return;
+  const w=document.createElement("span");w.className="ined";
+  const inp=document.createElement("input");inp.type="text";inp.maxLength=80;inp.value=x.name||"";inp.setAttribute("aria-label","改名字");
+  const more=document.createElement("button");more.type="button";more.className="more";more.textContent=x.kind==="shop"?"换超市…":"改日子…";
+  w.append(inp,more);b.replaceWith(w);inp.focus();try{inp.setSelectionRange(inp.value.length,inp.value.length)}catch(e){}
+  let done=false,goMore=false;
+  const commit=()=>{if(done)return;done=true;const v=inp.value.trim().slice(0,80);const cur=mine.find(i=>i.id===id);
+    if(cur&&v&&v!==cur.name)put({...cur,name:v});else rerenderLists();if(goMore)openEdit(id)};
+  inp.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.isComposing){e.preventDefault();commit()}else if(e.key==="Escape"){done=true;rerenderLists()}});
+  inp.addEventListener("blur",()=>setTimeout(commit,80));
+  more.addEventListener("pointerdown",()=>{goMore=true});
+  more.addEventListener("click",()=>{goMore=true;commit()});
+}
+["sList","tList"].forEach(k=>$(k).addEventListener("click",e=>{const b=e.target.closest("[data-e]");if(b&&b.classList.contains("nmb")){e.stopPropagation();startInline(b)}},true));
+}
+</script>
+<script>
+{
+const $=id=>document.getElementById(id);
+$("gearBtn").addEventListener("click",async()=>{const be=await window.FBReady;$("setWho").textContent="登录中："+be.email;$("setMsg").textContent="";$("setDlg").hidden=false});
+$("setClose").addEventListener("click",()=>{$("setDlg").hidden=true});
+$("setDlg").addEventListener("click",e=>{if(e.target===$("setDlg"))$("setDlg").hidden=true});
+$("outBtn").addEventListener("click",async()=>{const be=await window.FBReady;await be.signOut();location.reload()});
+$("impBtn").addEventListener("click",async()=>{
+  const be=await window.FBReady;let arr;
+  try{arr=JSON.parse($("impText").value.trim());if(!Array.isArray(arr))throw 0}catch(e){$("setMsg").textContent="内容格式不对，要粘贴旧版导出的那一整段。";return}
+  const ok=arr.filter(x=>x&&typeof x.id==="string"&&x.id&&typeof x.kind==="string");
+  $("setMsg").textContent=`正在导入 ${ok.length} 条…`;
+  let n=0;for(const x of ok){try{await be.col.doc(x.id).set(x);n++}catch(e){}}
+  $("setMsg").textContent=`导入好了：${n} 条。`;$("impText").value="";
+});
+}
+</script>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,sendEmailVerification,sendPasswordResetEmail,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {initializeFirestore,persistentLocalCache,collection,doc,setDoc,deleteDoc,onSnapshot} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const cfg={apiKey:"AIzaSyAJUS4aJB-5fa_V2iNVsPYmv73Pai6sAeA",authDomain:"cici-mimi.firebaseapp.com",projectId:"cici-mimi",storageBucket:"cici-mimi.firebasestorage.app",messagingSenderId:"97248711979",appId:"1:97248711979:web:e93537766fb2fa5539216e"};
+const ALLOWED={"biubiukay@gmail.com":"Cici","mliyy0326@gmail.com":"Mimi"};
+const app=initializeApp(cfg);const auth=getAuth(app);
+let db;try{db=initializeFirestore(app,{localCache:persistentLocalCache()})}catch(e){db=initializeFirestore(app,{})}
+const $=id=>document.getElementById(id);
+const msg=t=>{$("lMsg").textContent=t||""};
+const em=()=>$("lEmail").value.trim().toLowerCase();
+const ERR={"auth/invalid-credential":"邮箱或密码不对。","auth/wrong-password":"密码不对。","auth/user-not-found":"这个邮箱还没设置过密码，点「第一次用：设置密码」。","auth/email-already-in-use":"这个邮箱已经设置过密码了，直接登录就行。","auth/weak-password":"密码至少要 6 位。","auth/invalid-email":"邮箱格式不对。","auth/too-many-requests":"试太多次了，等几分钟再试。","auth/network-request-failed":"网络不通，检查一下网络。"};
+const why=e=>ERR[e&&e.code]||("出错了："+(e&&e.code||e));
+let resolved=false;
+function ready(user){if(resolved)return;resolved=true;$("login").hidden=true;
+  const name=ALLOWED[user.email.toLowerCase()]||user.email;
+  const c=collection(db,"hub");
+  window.__fbResolve({email:user.email,name,
+    col:{doc:id=>({set:o=>setDoc(doc(db,"hub",id),o),delete:()=>deleteDoc(doc(db,"hub",id))})},
+    onItems:(cb,err)=>onSnapshot(c,snap=>cb(snap.docs.map(d=>d.data())),err),
+    signOut:()=>signOut(auth)});
+}
+onAuthStateChanged(auth,async user=>{
+  if(!user){$("login").hidden=false;return}
+  if(!ALLOWED[(user.email||"").toLowerCase()]){msg("这个邮箱不在名单里，只有 Cici 和 Mimi 能用。");await signOut(auth);$("login").hidden=false;return}
+  if(!user.emailVerified){try{await user.reload()}catch(e){}
+    if(!auth.currentUser.emailVerified){$("login").hidden=false;msg(`还差一步：去 ${user.email} 的邮箱，点 Firebase 发来的验证链接，再回来点「登录」。\n没收到的话看看垃圾邮件，或者再点一次「第一次用：设置密码」重发。`);return}}
+  ready(auth.currentUser);
+});
+$("lIn").addEventListener("click",async()=>{msg("登录中…");try{const c=await signInWithEmailAndPassword(auth,em(),$("lPass").value);if(!c.user.emailVerified){await c.user.reload()}if(auth.currentUser&&auth.currentUser.emailVerified){msg("");ready(auth.currentUser)}else msg(`邮箱还没验证：去 ${em()} 点验证链接，再回来点「登录」。`)}catch(e){msg(why(e))}});
+$("lPass").addEventListener("keydown",e=>{if(e.key==="Enter")$("lIn").click()});
+$("lUp").addEventListener("click",async()=>{const e=em();if(!ALLOWED[e]){msg("只有 Cici 和 Mimi 的邮箱能注册。");return}
+  msg("设置中…");try{const c=await createUserWithEmailAndPassword(auth,e,$("lPass").value);await sendEmailVerification(c.user);msg(`验证邮件已经发到 ${e}。\n点邮件里的链接，然后回到这里点「登录」。`)}
+  catch(x){if(x.code==="auth/email-already-in-use"&&auth.currentUser&&!auth.currentUser.emailVerified){try{await sendEmailVerification(auth.currentUser);msg("验证邮件重新发了一次，去邮箱点链接。");return}catch(y){}}msg(why(x))}});
+$("lForgot").addEventListener("click",async()=>{const e=em();if(!e){msg("先在上面填邮箱，再点「忘记密码」。");return}try{await sendPasswordResetEmail(auth,e);msg(`重设密码的邮件已经发到 ${e}。`)}catch(x){msg(why(x))}});
+</script>
+<script>{let ok=false;window.FBReady.then(()=>{ok=true});setTimeout(()=>{if(!ok&&document.getElementById("login").hidden){document.getElementById("login").hidden=false;document.getElementById("lMsg").textContent="正在连接…如果一直停在这里，检查一下网络再刷新。"}},8000)}</script>
+<script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));</script>
+</body>
+</html>
