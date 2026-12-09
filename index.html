@@ -241,11 +241,17 @@ h2{font-family:var(--px);font-weight:400;font-size:28px;line-height:1.1;margin:0
 .fx{list-style:none;margin:0;padding:0}
 .fx li{display:grid;grid-template-columns:8.4em minmax(0,1fr) auto;gap:10px;padding:10px 0;border-top:2px dotted color-mix(in srgb,var(--ink) 35%,transparent);align-items:baseline}
 .fx .w{font-size:16px;color:var(--mute);white-space:nowrap}
-.fx .tag{font-size:12px;padding:1px 6px;border:2px solid var(--ink);white-space:nowrap}
-.fx .tag.h{background:var(--grana);color:#fff;border-color:var(--grana)}
-.fx .tag.r{background:var(--soft)}
-@media(max-width:600px){.fx li{grid-template-columns:minmax(0,1fr) auto;gap:2px 10px}.fx li>.w:first-child{grid-column:1/-1}}
-.fx .sc{font-family:var(--px);font-size:12px}
+.fxseg{display:grid;grid-template-columns:1fr 1fr;border:3px solid var(--ink);margin:0 0 6px}
+.fxseg button{min-height:44px;border:0;background:transparent;color:inherit;cursor:pointer;font-family:var(--px);font-size:16px}
+.fxseg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.fx .tags{display:flex;gap:6px;justify-content:flex-end}
+.fx .tag{display:inline-block;min-width:3.5em;text-align:center;font-size:12px;line-height:20px;padding:0 6px;border:2px solid #2b1d2f;white-space:nowrap;color:#fff}
+.tag.home{background:#a50044}.tag.away{background:#6b6478}
+.tag.c-liga{background:#f08a24;color:#2b1d2f}.tag.c-ucl{background:#24357a}.tag.c-copa{background:#e2b53a;color:#2b1d2f}.tag.c-super{background:#8b6bd6}.tag.c-other{background:#5fb36b;color:#2b1d2f}
+.fx .sc{font-family:var(--px);font-size:16px}
+.fx .wdl{display:inline-block;width:20px;text-align:center;margin-right:8px;font-size:12px;line-height:20px;border:2px solid #2b1d2f;color:#2b1d2f}
+.wdl.r-w{background:#7fd18b}.wdl.r-d{background:#e9e1d2}.wdl.r-l{background:#ff8a8a}
+@media(max-width:600px){.fx li{grid-template-columns:minmax(0,1fr) auto;gap:4px 10px}.fx li>.w:first-child{grid-column:1/-1}}
 .pitch{position:relative;margin:20px -18px -18px;height:170px;border-top:3px solid var(--ink);background:repeating-linear-gradient(90deg,#3f9a4a 0 32px,#4aaa55 32px 64px);overflow:hidden}
 .pitch::before{content:"";position:absolute;left:0;right:0;top:38px;height:3px;background:#e9f5e4;opacity:.8}
 .pitch svg{position:absolute;inset:0;width:100%;height:100%}
@@ -256,6 +262,7 @@ h2{font-family:var(--px);font-weight:400;font-size:28px;line-height:1.1;margin:0
   <h2 id="hM">巴萨</h2>
   <p class="sub">接下来的比赛和最近的赛果，时间是拉斯维加斯时间</p>
   <div id="nextUp"></div>
+  <div class="fxseg" role="group" aria-label="比赛"><button type="button" data-fx="up" aria-pressed="true">Upcoming</button><button type="button" data-fx="past" aria-pressed="false">Results</button></div>
   <ul class="fx" id="fx"></ul>
   <div class="pitch" aria-hidden="true"><svg id="team" shape-rendering="crispEdges" preserveAspectRatio="xMidYMax meet"></svg></div>
 </section>
@@ -624,10 +631,24 @@ function renderBarca(){
   if(n){const h=Math.max(0,(n.d-now)/3600e3),cd=h<1?"开赛中":h<48?`${Math.round(h)}<small>小时后</small>`:`${Math.round(h/24)}<small>天后</small>`;
     $("nextUp").innerHTML=`<div class="next"><div class="cd">${cd}</div><div><div class="who">${esc(n.a)} vs ${esc(n.b)}</div><div class="meta">${esc(n.comp)} · ${n.home?"主场":"客场"} · ${dayLabel(n.d)} <span class="nw">${fmtT(n.d)}</span></div></div></div>`}
   else $("nextUp").innerHTML=`<p class="empty">最近没有排上的比赛。</p>`;
-  const rows=fut.slice(1).map(f=>`<li><span class="w">${dayLabel(f.d)} <span class="nw">${fmtT(f.d)}</span></span><span>${esc(f.a)} vs ${esc(f.b)} <span class="w">· ${esc(f.comp)}</span></span><span class="tag ${f.home?"h":""}">${f.home?"主场":"客场"}</span></li>`);
-  const res=(FEED.results||[]).map(x=>`<li><span class="w">${dayLabel(new Date(x.at))}</span><span class="sc">${esc(x.txt)}</span><span class="tag r">${esc(x.comp)}</span></li>`);
-  $("fx").innerHTML=rows.concat(res).join("");
+  const CC={"西甲":"c-liga","欧冠":"c-ucl","国王杯":"c-copa","西班牙超级杯":"c-super","超级杯":"c-super"};
+  const comp=c=>`<span class="tag ${CC[c]||"c-other"}">${esc(c==="西班牙超级杯"?"超级杯":c)}</span>`;
+  const ha=h=>`<span class="tag ${h?"home":"away"}">${h?"主场":"客场"}</span>`;
+  let html="";
+  if(fxTab==="up"){
+    html=fut.slice(1).map(f=>`<li><span class="w">${dayLabel(f.d)} <span class="nw">${fmtT(f.d)}</span></span><span>${esc(f.a)} vs ${esc(f.b)}</span><span class="tags">${ha(f.home)}${comp(f.comp)}</span></li>`).join("")||`<li><span>后面的比赛还没排出来。</span></li>`;
+  }else{
+    html=(FEED.results||[]).slice().sort((x,y)=>new Date(y.at)-new Date(x.at)).map(x=>{
+      const m=String(x.txt).match(/^(.+?)\s*(\d+)\s*[–-]\s*(\d+)\s*(.+)$/);let home=true,r="";
+      if(m){home=/巴萨/.test(m[1]);const us=+(home?m[2]:m[3]),them=+(home?m[3]:m[2]);r=us>them?"win":us<them?"loss":"draw"}
+      const rl={win:"胜",draw:"平",loss:"负"}[r];
+      return `<li><span class="w">${dayLabel(new Date(x.at))}</span><span class="sc">${rl?`<span class="wdl r-${r[0]}">${rl}</span>`:""}${esc(x.txt)}</span><span class="tags">${ha(home)}${comp(x.comp)}</span></li>`}).join("")||`<li><span>还没有赛果。</span></li>`;
+  }
+  $("fx").innerHTML=html;
+  document.querySelectorAll(".fxseg button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.fx===fxTab)));
 }
+let fxTab="up";
+document.querySelectorAll(".fxseg button").forEach(b=>b.addEventListener("click",()=>{fxTab=b.dataset.fx;renderBarca()}));
 let teamDrawn=false;
 function drawTeam(){
   if(teamDrawn)return;teamDrawn=true;
