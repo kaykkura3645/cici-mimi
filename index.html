@@ -1011,6 +1011,6 @@ $("lUp").addEventListener("click",async()=>{const e=em();if(!ALLOWED[e]){msg("�
 $("lForgot").addEventListener("click",async()=>{const e=em();if(!e){msg("先在上面填邮箱，再点「忘记密码」。");return}try{await sendPasswordResetEmail(auth,e);msg(`重设密码的邮件已经发到 ${e}。`)}catch(x){msg(why(x))}});
 </script>
 <script>{let ok=false;window.FBReady.then(()=>{ok=true});setTimeout(()=>{if(!ok&&document.getElementById("login").hidden){document.getElementById("login").hidden=false;document.getElementById("lMsg").textContent="正在连接…如果一直停在这里，检查一下网络再刷新。"}},8000)}</script>
-<script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));</script>
+<script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(()=>{}));</script>
 </body>
 </html>
