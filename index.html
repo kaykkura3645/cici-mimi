@@ -168,6 +168,7 @@ h2{font-family:var(--px);font-weight:400;font-size:28px;line-height:1.1;margin:0
   <a href="#barca" data-v="barca"><svg viewBox="0 0 12 12" shape-rendering="crispEdges"><rect x="3" y="1" width="6" height="10" fill="#fff"/><rect x="1" y="3" width="10" height="6" fill="#fff"/><rect x="4" y="4" width="4" height="4" fill="#1c1626"/><rect x="5" y="1" width="2" height="2" fill="#1c1626"/><rect x="1" y="5" width="2" height="2" fill="#1c1626"/><rect x="9" y="5" width="2" height="2" fill="#1c1626"/><rect x="5" y="9" width="2" height="2" fill="#1c1626"/></svg>巴萨</a>
   <a href="#body" data-v="body"><svg viewBox="0 0 12 12" shape-rendering="crispEdges"><rect x="1" y="2" width="4" height="4" fill="#e4572e"/><rect x="7" y="2" width="4" height="4" fill="#e4572e"/><rect x="0" y="3" width="12" height="4" fill="#e4572e"/><rect x="1" y="7" width="10" height="1" fill="#e4572e"/><rect x="2" y="8" width="8" height="1" fill="#e4572e"/><rect x="3" y="9" width="6" height="1" fill="#e4572e"/><rect x="5" y="10" width="2" height="1" fill="#e4572e"/></svg>身体</a>
   <a href="#journal" data-v="journal"><svg viewBox="0 0 12 12" shape-rendering="crispEdges"><rect x="1" y="1" width="10" height="10" fill="#f6e9d4"/><rect x="3" y="3" width="6" height="1" fill="#2b1d2f"/><rect x="3" y="5" width="6" height="1" fill="#2b1d2f"/><rect x="3" y="7" width="4" height="1" fill="#2b1d2f"/><rect x="1" y="1" width="1" height="10" fill="#5cc3cf"/></svg>书写</a>
+  <a href="#pets" data-v="pets"><svg viewBox="0 0 12 12" shape-rendering="crispEdges"><rect x="1" y="3" width="2" height="3" fill="#ffc94a"/><rect x="4" y="1" width="2" height="3" fill="#ffc94a"/><rect x="7" y="1" width="2" height="3" fill="#ffc94a"/><rect x="10" y="3" width="1" height="3" fill="#ffc94a"/><rect x="9" y="4" width="2" height="2" fill="#ffc94a"/><rect x="3" y="7" width="6" height="4" fill="#ffc94a"/><rect x="4" y="6" width="4" height="1" fill="#ffc94a"/></svg>宠物</a>
   <div class="store" id="store">正在连接存储…</div>
 </nav>
 <div class="main">
@@ -359,6 +360,40 @@ h2{font-family:var(--px);font-weight:400;font-size:28px;line-height:1.1;margin:0
 </section>
 
 <style>
+#v-pets{--tone:#f4a259}
+.room{position:relative;margin:14px -18px 0;border-top:3px solid var(--ink);border-bottom:3px solid var(--ink);background:#fbe7d6;overflow:hidden}
+.room svg{display:block;width:100%;height:auto;max-height:340px}
+@keyframes pbob{0%,100%{transform:none}50%{transform:translateY(2px)}}
+@keyframes phop{0%,100%{transform:none}30%{transform:translateY(-4px)}60%{transform:translateY(0)}80%{transform:translateY(-2px)}}
+@keyframes pfloat{0%{transform:translateY(0);opacity:1}100%{transform:translateY(-14px);opacity:0}}
+@keyframes pball{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes pswing{0%,100%{transform:translateX(0)}50%{transform:translateX(4px)}}
+.pt.eat{animation:pbob .4s steps(1) 8}.pt.hop{animation:phop .7s steps(4) 2}
+.pfx{animation:pfloat 1.4s steps(7) forwards}.pball{animation:pball .5s steps(2) 6}.pswing{animation:pswing .4s steps(2) 8}
+.pcards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px}
+.pcard{border:3px solid var(--ink);background:var(--bg);padding:12px}
+.pcard h3{margin:0 0 8px;font-weight:400;font-size:20px;display:flex;align-items:center;gap:8px}
+.pcard h3 button{border:0;background:none;padding:0;font:inherit;color:inherit;cursor:pointer;text-decoration:underline dotted;text-underline-offset:4px}
+.pbar{display:grid;grid-template-columns:3em minmax(0,1fr) 2.2em;align-items:center;gap:6px;font-size:12px;margin:6px 0}
+.pbar i{display:block;height:12px;border:2px solid var(--ink);background:var(--card);position:relative}
+.pbar i b{position:absolute;inset:0 auto 0 0;background:var(--c,#f4a259)}
+.pmood{font-size:12px;color:var(--mute);min-height:1.5em;margin:6px 0 8px}
+.pact{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.pact button{min-height:40px;border:3px solid var(--ink);background:var(--card);color:var(--ink);cursor:pointer;font-family:var(--px);font-size:16px;box-shadow:2px 2px 0 var(--sh);padding:0}
+.pact button:active{transform:translate(2px,2px);box-shadow:none}
+.plog{list-style:none;margin:14px 0 0;padding:0;font-size:12px;color:var(--mute)}
+.plog li{padding:4px 0;border-top:2px dotted color-mix(in srgb,var(--ink) 25%,transparent)}
+@media(max-width:600px){.pcards{gap:8px}.pcard{padding:10px}.pact button{font-size:12px;min-height:40px}}
+</style>
+<section class="view box" id="v-pets" aria-labelledby="hP" hidden>
+  <h2 id="hP">宠物</h2>
+  <p class="sub">喂喂它们、摸摸它们，你们俩喂的都会同步</p>
+  <div class="room"><svg id="room" viewBox="0 0 120 46" shape-rendering="crispEdges" preserveAspectRatio="xMidYMax slice" role="img" aria-label="小猫和小狗的房间"></svg></div>
+  <div class="pcards" id="pCards"></div>
+  <ul class="plog" id="pLog"></ul>
+</section>
+
+<style>
 .pick{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center;padding:16px;background:var(--soft);border:3px solid var(--ink)}
 .pick svg{width:72px;height:72px}
 .pick .nm2{font-family:var(--px);font-size:clamp(24px,4vw,32px);line-height:1.1}
@@ -521,6 +556,7 @@ function viewLine(v){
   if(v==="barca"){const n=(FEED.fixtures||[]).map(f=>new Date(f.at)).filter(d=>d>now).sort((a,b)=>a-b)[0];if(n){const h=(n-now)/3600e3;return h<30?"巴萨就快开踢了！":`还有 ${Math.round(h/24)} 天看巴萨`}}
   if(v==="body")return"哪里酸酸的？记一下";
   if(v==="journal")return"随便写两句也算数";
+  if(v==="pets")return petLine();
   if(v==="eat")return eatReady?eatLine():"这周想去哪吃？";
   if(v==="todo")return todoReady?todoLine():"这周要办什么？";
   if(v==="shop")return shopReady?shopLine():"今天去哪家超市？";
@@ -533,6 +569,7 @@ function sceneFor(v){
   if(v==="barca")return["barca",viewLine(v),"巴萨加油！"];
   if(v==="body")return["body","哪里酸酸的？记一下","摸摸头，不痛不痛～"];
   if(v==="journal")return["journal","今天写点什么呢…","让我偷看一眼！"];
+  if(v==="pets")return["eat",petLine(),"我也想摸摸它们！"];
   if(v==="eat")return["eat",viewLine(v),"我要吃甜点！"];
   if(v==="shop")return["shop",viewLine(v),"袋子我来拎！"];
   if(v==="todo")return["todo",viewLine(v),"做完一件打一个勾！"];
@@ -552,11 +589,12 @@ function drawYard(){const s=$("yard"),W=Math.max(60,Math.ceil(s.clientWidth/4)),
 const yro=new ResizeObserver(()=>drawYard());yro.observe($("yard"));
 
 /* ---------- tabs ---------- */
-const VIEWS=["weather","shop","todo","eat","barca","body","journal"];
+const VIEWS=["weather","shop","todo","eat","barca","body","journal","pets"];
 function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):"weather";
   VIEWS.forEach(x=>{$("v-"+x).hidden=x!==v});
   document.querySelectorAll(".nav a").forEach(a=>a.dataset.v===v?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));
   if(v==="barca")drawTeam();
+  if(v==="pets")setTimeout(renderPets,0);
   setScene(v);}
 addEventListener("hashchange",()=>{route();scrollTo(0,0)});
 
@@ -721,9 +759,79 @@ async function put(item){
   if(col){try{await col.doc(item.id).set(item)}catch(e){$("store").textContent="保存失败，稍后再试"}}
 }
 async function del(id){mine=mine.filter(x=>x.id!==id);renderMine();if(col){try{await col.doc(id).delete()}catch(e){}}}
-(async()=>{const be=await window.FBReady;col=be.col;$("store").textContent="已登录 · "+be.name;
+(async()=>{const be=await window.FBReady;col=be.col;window.ME=be.name;$("store").textContent="已登录 · "+be.name;
   be.onItems(items=>{loaded=true;mine=items;$("store").textContent="已同步 · "+be.name;renderMine()},()=>{$("store").textContent="同步出错，刷新试试"})})();
 
+
+/* ---------- pets: the desktop cat & dog, fed and petted by both of us ---------- */
+const PCAT=[".kk............kk.....", ".kbk..........kbk.....", ".kbbk........kbbk.....", ".kbcbk......kbcbk.....", ".kbccbkkkkkkbccbk.....", "kkbbbdbbddbbdbbbkk....", "kbbbbdbbddbbdbbbbk....", "kbbbbbbbbbbbbbbbbk....", "kbbbbbbbbbbbbbbbbk....", "kbbefbbbbbbefbbbbk....", "kbbffbbbbbbffbbbbk....", "kbbffbbbbbbffbbbbk....", "kbbbbbggccggbbbbbk....", "kbbbbgggkkgggbbbbk....", "kbbbbggggggggbbbbk....", "kbbbbbggggggbbbbbkkkkk", "kkbbbbbbbbbbbbbbkkdddk", ".kkkkkkkkkkkkkkkkkdddk", "..kbbbbggggbbbbk.kkbbk", "..kbbbggggggbbbk..kbbk", "..kbbbggggggbbbk..kbbk", "..kbbbggggggbbbk..kbbk", "..kbbbggggggbbbk..kbbk", "..kbbbggggggbbbkkkkbbk", "..kbbbggggggbbbkbbbbbk", "..kbkkkggggkkkbkbbbkkk", "..kkkgkkggkkgkkkkkkk.."],PDOG=[".........kk.........................", "........kbbk........................", "........kccbkk......................", ".......kbcccbbk.....................", ".......kbcccbbbk....................", "......kbdcccdbbk....................", "......kbdcccdbbbk...................", "......kbdcccdbbbk...................", ".....kkddddddddkk...................", "..kkkddddcdddddddk..................", ".kebbbdddfeddddddk..................", "keebbbbbdeeddddddgk.................", "kebbbbbbbddddddggggk................", ".kbbbbbbbdddddddggggk...............", "..kkcccdcccdddddddgggk..............", "....kkkkdddddddddddgggk.............", ".......kdcccddddddddgggkk...........", "........kcccdddddddggggggk..........", "........kcccddddddddggggggkk........", "........kdccddhddddhddddddddk.......", "........kdddddhdddhddddddddddk......", "........kdddddhdddhddddddddddk......", "........kdddddhdddhdddddddddddk.....", "........kdddddhdddhdddddddddddkkkkkk", "........kdddddhddddhddddddddddkggddk", "........kdddddhdddddddddddddddkggddk", "........kdcccccddddccccccddddkggkkkk", "........kkkkkkkkkkkkkkkkkkkkkkkkkkkk"];
+const PCP=Object.assign({"k": "#3b2a20", "b": "#f4a259", "c": "#f28b9b", "d": "#d9823b", "e": "#ffffff", "f": "#2b2b2b", "g": "#ffe2b8"},{p:"#ff8fa0"}),PDP=Object.assign({"k": "#1a100b", "b": "#2a1d16", "c": "#e8b87a", "d": "#c98a4b", "e": "#0d0806", "f": "#ffffff", "g": "#241a14", "h": "#9a6634"},{p:"#ff8fa0"});
+const PRATE={full:5,joy:3};/* points lost per hour */
+function petDoc(){return mine.find(x=>x.id==="pets")||{id:"pets",kind:"pets",cat:{name:"小猫",full:70,fullT:Date.now(),joy:70,joyT:Date.now()},dog:{name:"小狗",full:70,fullT:Date.now(),joy:70,joyT:Date.now()},log:[]}}
+const pv=(p,k)=>Math.max(0,Math.min(100,Math.round((p[k]??70)-PRATE[k]*(Date.now()-(p[k+"T"]||Date.now()))/3600e3)));
+function petFace(rows,kind,mode){const r=rows.map(x=>x.split(""));const set=(x,y,c)=>{if(r[y]&&r[y][x]!==undefined)r[y][x]=c};
+  if(kind==="cat"&&(mode==="blink"||mode==="happy")){[3,4,11,12].forEach(x=>{set(x,9,"b");set(x,10,mode==="happy"?"k":"b");set(x,11,mode==="happy"?"b":"k")});if(mode==="happy"){set(8,13,"c");set(9,13,"c")}}
+  if(kind==="dog"&&(mode==="blink"||mode==="happy")){set(9,10,"d");set(10,10,"d");if(mode==="happy"){set(5,15,"p");set(6,15,"p")}}
+  return r.map(x=>x.join(""))}
+let petMode={cat:"idle",dog:"idle"},petFx="",petBlinkT=0;
+function petMood(p){const f=pv(p,"full"),j=pv(p,"joy");return f<25?"肚子咕咕叫，饿扁了…":j<25?"有点无聊，想要人陪":f>=80&&j>=80?"吃饱饱，心情超好！":f<50?"可以吃点东西了":j<50?"摸摸我嘛":"懒洋洋的，很舒服"}
+function petLine(){let d;try{d=petDoc()}catch(e){return"去看看小猫小狗吧～"}const c=d.cat,g=d.dog;if(pv(c,"full")<30)return`${c.name}饿了，快喂饭！`;if(pv(g,"full")<30)return`${g.name}饿了，快喂饭！`;if(pv(c,"joy")<30||pv(g,"joy")<30)return"它们想要人陪～";return`${c.name}和${g.name}今天都很乖`}
+function drawRoom(){const sv=$("room");if(!sv)return;const d=petDoc();const LVh=+new Intl.DateTimeFormat("en-US",{hour:"numeric",hourCycle:"h23",timeZone:"America/Los_Angeles"}).format(new Date());const night=LVh<6||LVh>=18;
+  let o=`<rect x="0" y="0" width="120" height="46" fill="#fbe7d6"/>`;
+  for(let y=4;y<30;y+=6)for(let x=(y/6%2?2:5);x<120;x+=6)o+=`<rect x="${x}" y="${y}" width="1" height="1" fill="#f4d2ba"/>`;
+  o+=`<rect x="0" y="1" width="120" height="1" fill="#8a5a3c"/>`;const fc=["#f6a6c0","#ffd36e","#b9a6f0","#9fe0c9"];for(let x=3,i=0;x<118;x+=9,i++){const c=fc[i%4];o+=`<rect x="${x}" y="2" width="5" height="1" fill="${c}"/><rect x="${x+1}" y="3" width="3" height="1" fill="${c}"/><rect x="${x+2}" y="4" width="1" height="1" fill="${c}"/>`}
+  /* window */
+  o+=`<rect x="5" y="7" width="18" height="16" fill="#fffaf0"/><rect x="6" y="8" width="16" height="13" fill="${night?"#2a3570":"#8fd3ff"}"/>`;
+  if(night){o+=`<rect x="8" y="10" width="2" height="3" fill="#ffe9a8"/><rect x="10" y="9" width="1" height="1" fill="#ffe9a8"/><rect x="10" y="13" width="1" height="1" fill="#ffe9a8"/><rect x="17" y="11" width="1" height="1" fill="#fff"/><rect x="19" y="17" width="1" height="1" fill="#fff"/><rect x="9" y="18" width="1" height="1" fill="#c9d4ff"/>`}
+  else{o+=`<rect x="8" y="11" width="6" height="2" fill="#fff"/><rect x="9" y="10" width="3" height="1" fill="#fff"/><rect x="18" y="9" width="2" height="2" fill="#ffd24a"/>`}
+  o+=`<rect x="13" y="8" width="2" height="13" fill="#fffaf0"/><rect x="6" y="14" width="16" height="1" fill="#fffaf0"/><rect x="3" y="7" width="3" height="16" fill="#f6a6c0"/><rect x="22" y="7" width="3" height="16" fill="#f6a6c0"/><rect x="3" y="7" width="1" height="16" fill="#e98aa8"/><rect x="24" y="7" width="1" height="16" fill="#e98aa8"/><rect x="2" y="23" width="24" height="2" fill="#5a3e2e"/><rect x="2" y="6" width="24" height="1" fill="#8a5a3c"/>`;
+  /* wall sign: CICI ♥ MIMI in tiny pixel letters */
+  const F={C:["111","100","100","100","111"],I:["111","010","010","010","111"],M:["10001","11011","10101","10001","10001"],H:["01010","11111","11111","01110","00100"]};
+  let tx=62;"CICI H MIMI".split("").forEach(ch=>{if(ch===" "){tx+=2;return}const g=F[ch];g.forEach((row,yy)=>[...row].forEach((b,xx)=>{if(b==="1")o+=`<rect x="${tx+xx}" y="${7+yy}" width="1" height="1" fill="${ch==="H"?"#ff6f8f":"#d0607a"}"/><rect x="${tx+xx+1}" y="${8+yy}" width="1" height="1" fill="#f4c6cf" opacity=".7"/>`}));tx+=g[0].length+1});
+  /* floor + rug */
+  o+=`<rect x="0" y="30" width="120" height="16" fill="#d9a677"/>`;for(let y=33;y<46;y+=4)o+=`<rect x="0" y="${y}" width="120" height="1" fill="#c38f62"/>`;for(let y=30,i=0;y<46;y+=4,i++)for(let x=(i%2?7:15);x<120;x+=22)o+=`<rect x="${x}" y="${y}" width="1" height="3" fill="#c38f62"/>`;
+  o+=`<rect x="0" y="29" width="120" height="1" fill="#b98258"/>`;
+  for(let y=38;y<46;y++){const w=Math.round(46*Math.sqrt(1-((y-46)/9)**2));o+=`<rect x="${60-w}" y="${y}" width="${w*2}" height="1" fill="#f4b7c8"/>`}
+  for(let i=0;i<9;i++)o+=`<rect x="${26+i*8}" y="${41+(i%2)*2}" width="1" height="1" fill="#fff"/>`;
+  /* plant */
+  o+=`<rect x="104" y="36" width="10" height="8" fill="#e07b54"/><rect x="103" y="35" width="12" height="2" fill="#f08a5d"/><rect x="104" y="44" width="10" height="1" fill="#2b1d2f"/><rect x="108" y="26" width="2" height="9" fill="#4f8a5a"/><rect x="105" y="28" width="3" height="2" fill="#5fb36b"/><rect x="110" y="30" width="3" height="2" fill="#5fb36b"/><rect x="106" y="31" width="2" height="2" fill="#5fb36b"/>`;
+  /* bowls (filled after a meal) */
+  const fedC=Date.now()-(d.cat.fullT||0)<45e3&&petFx.startsWith("feed"),fedD=Date.now()-(d.dog.fullT||0)<45e3&&petFx.startsWith("feed");
+  o+=`<rect x="66" y="41" width="7" height="3" fill="#8fc8f0"/><rect x="65" y="40" width="9" height="1" fill="#6aa8d6"/>${fedC?'<rect x="66" y="39" width="7" height="1" fill="#e0a15c"/><rect x="67" y="38" width="2" height="1" fill="#e0a15c"/>':''}`;
+  o+=`<rect x="13" y="41" width="8" height="3" fill="#ff8fab"/><rect x="12" y="40" width="10" height="1" fill="#e2709a"/>${fedD?'<rect x="13" y="39" width="8" height="1" fill="#a3743f"/><rect x="15" y="38" width="3" height="1" fill="#a3743f"/>':''}`;
+  /* pets */
+  const cm=petMode.cat,dm=petMode.dog;
+  o+=`<g class="pt ${dm==="eat"?"eat":dm==="happy"?"hop":""}">${art(petFace(PDOG,"dog",dm==="happy"?"happy":petBlinkT%7===0?"blink":"idle"),PDP,22,17)}</g>`;
+  o+=`<g class="pt ${cm==="eat"?"eat":cm==="happy"?"hop":""}">${art(petFace(PCAT,"cat",cm==="happy"?"happy":petBlinkT%5===0?"blink":"idle"),PCP,76,17)}</g>`;
+  /* effects */
+  const heart=(x,y,dl)=>`<g class="pfx" style="animation-delay:${dl}s"><path fill="#ff3b6b" d="M${x} ${y}h2v1h1v-1h2v1h1v2h-1v1h-1v1h-1v1h-1v-1h-1v-1h-1v-1h-1v-2h1z"/></g>`;
+  if(petFx==="pet-cat"||petFx==="feed-cat")o+=heart(84,12,0)+heart(90,14,.4)+heart(79,15,.8);
+  if(petFx==="pet-dog"||petFx==="feed-dog")o+=heart(30,11,0)+heart(38,13,.4)+heart(25,15,.8);
+  if(petFx==="play-dog")o+=`<g class="pball"><rect x="8" y="34" width="4" height="4" fill="#e4572e"/><rect x="9" y="35" width="1" height="1" fill="#fff"/></g>`;
+  if(petFx==="play-cat")o+=`<g class="pswing"><rect x="100" y="17" width="1" height="13" fill="#8a5a3c"/><rect x="98" y="30" width="5" height="3" fill="#b9a6f0"/><rect x="99" y="33" width="1" height="2" fill="#ff8fab"/><rect x="101" y="33" width="1" height="2" fill="#ffd36e"/></g>`;
+  sv.innerHTML=o}
+function agoT(ts){const m=Math.round((Date.now()-ts)/6e4);return m<1?"刚刚":m<60?`${m} 分钟前`:m<1440?`${Math.round(m/60)} 小时前`:`${Math.round(m/1440)} 天前`}
+function renderPets(){if(!$("pCards"))return;let d;try{d=petDoc()}catch(e){return}
+  $("pCards").innerHTML=["cat","dog"].map(k=>{const p=d[k],f=pv(p,"full"),j=pv(p,"joy");return `<div class="pcard"><h3>${k==="cat"?"🐱":"🐶"}<button type="button" data-pn="${k}" aria-label="改名字">${esc(p.name)}</button></h3>
+    <div class="pbar"><span>饱饱</span><i style="--c:${f<25?"#d23a3a":"#f4a259"}"><b style="width:${f}%"></b></i><span>${f}</span></div>
+    <div class="pbar"><span>开心</span><i style="--c:${j<25?"#d23a3a":"#ff8fab"}"><b style="width:${j}%"></b></i><span>${j}</span></div>
+    <p class="pmood">${petMood(p)}</p>
+    <div class="pact"><button type="button" data-pa="feed" data-pk="${k}">喂饭</button><button type="button" data-pa="pet" data-pk="${k}">摸摸</button><button type="button" data-pa="play" data-pk="${k}">玩</button></div></div>`}).join("");
+  const W={feed:"喂了",pet:"摸了摸",play:"陪着玩了"};
+  $("pLog").innerHTML=(d.log||[]).slice(0,5).map(l=>`<li>${esc(l.who||"")} ${W[l.act]||""} ${esc(d[l.pet]?.name||"")} · ${agoT(l.ts)}</li>`).join("");
+  drawRoom()}
+function petAct(k,act){const d=JSON.parse(JSON.stringify(petDoc()));const p=d[k],t=Date.now();let f=pv(p,"full"),j=pv(p,"joy");
+  if(act==="feed"){if(f>=95){say(`${p.name}说：吃不下啦～`);return}f=Math.min(100,f+35);j=Math.min(100,j+5)}
+  if(act==="pet")j=Math.min(100,j+15);
+  if(act==="play"){j=Math.min(100,j+25);f=Math.max(0,f-5)}
+  Object.assign(p,{full:f,fullT:t,joy:j,joyT:t});d.log=[{who:window.ME||"",pet:k,act,ts:t}].concat(d.log||[]).slice(0,20);
+  petMode[k]=act==="feed"?"eat":"happy";petFx=act+"-"+k;put(d);
+  clearTimeout(petAct.t);petAct.t=setTimeout(()=>{petMode={cat:"idle",dog:"idle"};petFx="";drawRoom()},3400);
+  say(act==="feed"?`${p.name}吃得好香！`:act==="pet"?`${p.name}好舒服～`:`${p.name}玩得好开心！`)}
+document.addEventListener("click",e=>{const a=e.target.closest("[data-pa]");if(a){petAct(a.dataset.pk,a.dataset.pa);return}
+  const n=e.target.closest("[data-pn]");if(n){const k=n.dataset.pn,d=JSON.parse(JSON.stringify(petDoc()));const v=prompt("给它起个名字",d[k].name);if(v&&v.trim()){d[k].name=v.trim().slice(0,8);put(d)}}});
+if(!matchMedia("(prefers-reduced-motion: reduce)").matches)setInterval(()=>{if(location.hash!=="#pets")return;petBlinkT++;if(petMode.cat==="idle"&&petMode.dog==="idle")drawRoom()},700);
+setInterval(()=>{if(location.hash==="#pets")renderPets()},60e3);
 /* ---------- body log ---------- */
 const AREAS=["头","颈","肩","上背","下背","腰","髋","膝","脚踝","手腕","胃","睡眠","其他"];
 const lvCol=v=>v<=0?"#7aa37a":v<=3?"#d9b23a":v<=6?"#e4842e":"#d23a3a";
@@ -790,7 +898,7 @@ function renderJournal(){
   const deco=STAR.replace("%","right:14px;top:16px")+HRT.replace("%","right:44px;top:30px;width:12px;height:10px")+STAR.replace("%","left:10px;bottom:8px;width:12px;height:12px")+HRT.replace("%","right:62px;bottom:4px;width:12px;height:10px")+STAR.replace("%","left:34px;bottom:4px;width:8px;height:8px");
   $("dPage").innerHTML=deco+`<h3>${selDay===TODAY?"今天 · ":""}${sd.getMonth()+1} 月 ${sd.getDate()} 日 · ${WD[sd.getDay()]}</h3>`+(list.length?list.map(n=>`<div class="note">${avSvg(n.who||"cici")}<div><div class="t">${esc(n.text)}</div><div class="m">${esc(WHO[n.who]||"Cici")}${n.ts?` · ${pad(new Date(n.ts).getHours())}:${pad(new Date(n.ts).getMinutes())}`:""}${n.mood?" · "+esc(n.mood):""}</div></div><button type="button" class="x" data-nd="${esc(n.id)}">删</button></div>`).join(""):`<p class="empty" style="padding-bottom:10px">${selDay===TODAY?"今天还没有人写。写一句，点「贴进今天」。":"这天没有写。"}</p>`);
 }
-function renderMine(){renderShop();renderEat();renderTodo();
+function renderMine(){renderShop();renderEat();renderTodo();renderPets();
   $("bWho").innerHTML=["cici","mimi"].map(k=>`<button type="button" data-w="${k}" aria-pressed="${k===bWho}">${avSvg(k)}${k==="cici"?"Cici":"Mimi"} 的</button>`).join("");
   const pain=mine.filter(x=>x.kind==="pain"&&(x.who||"cici")===bWho).sort((a,b)=>b.ts-a.ts);
   const st=[];for(let i=13;i>=0;i--){const d=new Date(now);d.setDate(now.getDate()-i);const k=dkey(d);const ps=pain.filter(p=>p.day===k);const m=ps.length?Math.max(...ps.map(p=>p.level)):null;st.push(`<i title="${d.getMonth()+1}/${d.getDate()}${m===null?" 没记":" 最高 "+m}" style="${m===null?"":"background:"+lvCol(m)}"></i>`)}
