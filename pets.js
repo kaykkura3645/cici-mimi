@@ -1939,7 +1939,7 @@ function mountPets(root, api) {
     const W = Math.max(90, Math.floor(r.width / k)), H = Math.max(120, Math.floor(r.height / k));
     if (!L || L.W !== W || L.H !== H) L = layoutFor(W, H);
     const unit = k * dpr;
-    N = unit % 3 === 0 ? 3 : unit % 2 === 0 ? 2 : 1;
+    N = 1;   // 直接按整数倍放大，保持一格一格的像素（Scale3x 会把细线和眼睛磨圆，看起来反而糊）
     buf.width = W; buf.height = H; up.width = W * N; up.height = H * N; img2 = null;
     canvas.width = W * unit; canvas.height = H * unit;
     canvas.style.width = W * k + 'px'; canvas.style.height = H * k + 'px';

@@ -415,8 +415,12 @@ h2{font-family:var(--px);font-weight:400;font-size:28px;line-height:1.1;margin:0
 /* 宠物页：整屏都是房间，上面的问候语和小草莓小可可收起来 */
 body.pets-on .main>.top,body.pets-on .yard{display:none}
 /* 宠物页：房间从状态栏下面开始画（状态栏那一条由 pets.js 刷成房间顶上的颜色）；页面不滚动，底下垫成菜单栏的深色，iOS 偶尔在菜单栏下面留的空隙就看不出来 */
-html:has(body.pets-on),body.pets-on{background:var(--ink);overflow:hidden}
+html:has(body.pets-on),body.pets-on{background:var(--ink)}
 body.pets-on .wall{display:none}
+/* iOS 26 主屏幕 App：页面比屏幕矮时，底部菜单会贴着页面底边（离屏幕底还差一个状态栏的高度）而不是贴着屏幕底边。
+   其他页面内容长所以没事；宠物页内容都是固定的，就把页面撑得比屏幕高一点，房间上禁止拖动，不会真的滚 */
+body.pets-on .app{min-height:calc(100lvh + 80px)}
+#v-pets .pr-root{touch-action:none}
 #v-pets{position:fixed;left:210px;top:0;right:0;bottom:0;z-index:5;padding:0;background:#f8e2cc}
 #v-pets .pr-root{position:absolute;inset:env(safe-area-inset-top,0px) 0 0 0;background:transparent}
 @media(max-width:760px){#v-pets{left:0;bottom:calc(74px + env(safe-area-inset-bottom,0px))}}
