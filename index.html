@@ -57,7 +57,7 @@ h2{font-family:var(--px);font-weight:400;font-size:28px;line-height:1.1;margin:0
 </style>
 <style>
 /* 开机画面：小草小可一直击掌（冷天戴帽子），下面三颗爱心轮流亮，「欢迎回家」；数据到了就淡出 */
-#splash{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;background:var(--bg);color:var(--ink);font-family:var(--px);transition:opacity .3s steps(4)}
+#splash{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;background:var(--bg);color:var(--ink);font-family:var(--px);transition:opacity .5s steps(5)}
 #splash::before{content:"";position:absolute;inset:0;background:var(--pat);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14' shape-rendering='crispEdges'%3E%3Cpath d='M2 1h1v1h-1zM1 2h1v1h-1zM2 2h1v1h-1zM3 2h1v1h-1zM2 3h1v1h-1zM8 8h1v1h-1zM9 8h1v1h-1zM11 8h1v1h-1zM12 8h1v1h-1zM8 9h1v1h-1zM9 9h1v1h-1zM10 9h1v1h-1zM11 9h1v1h-1zM12 9h1v1h-1zM9 10h1v1h-1zM10 10h1v1h-1zM11 10h1v1h-1zM10 11h1v1h-1zM12 3h1v1h-1zM4 11h1v1h-1zM9 1h1v1h-1z'/%3E%3C/svg%3E") 0 0/56px 56px repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14' shape-rendering='crispEdges'%3E%3Cpath d='M2 1h1v1h-1zM1 2h1v1h-1zM2 2h1v1h-1zM3 2h1v1h-1zM2 3h1v1h-1zM8 8h1v1h-1zM9 8h1v1h-1zM11 8h1v1h-1zM12 8h1v1h-1zM8 9h1v1h-1zM9 9h1v1h-1zM10 9h1v1h-1zM11 9h1v1h-1zM12 9h1v1h-1zM9 10h1v1h-1zM10 10h1v1h-1zM11 10h1v1h-1zM10 11h1v1h-1zM12 3h1v1h-1zM4 11h1v1h-1zM9 1h1v1h-1z'/%3E%3C/svg%3E") 0 0/56px 56px repeat}
 #splash>*{position:relative}
 #splash.out{opacity:0;pointer-events:none}
@@ -71,6 +71,8 @@ h2{font-family:var(--px);font-weight:400;font-size:28px;line-height:1.1;margin:0
 .sp-hearts svg:nth-child(2){animation-delay:.35s}.sp-hearts svg:nth-child(3){animation-delay:.7s}
 @keyframes spH{0%{color:var(--card);transform:none}4%{color:#ff6f91;transform:translateY(-4px)}12%{color:#ff6f91;transform:none}66%{color:#ff6f91}72%,100%{color:var(--card)}}@keyframes spHl{0%{opacity:0}4%,66%{opacity:1}72%,100%{opacity:0}}
 .sp-tip{font-size:16px;color:var(--mute);height:20px}
+#splash.full .sp-hearts svg{animation:spPop .4s steps(2) 1;color:#ff6f91}#splash.full .sp-hearts .hl{animation:none;opacity:1}
+@keyframes spPop{0%{transform:translateY(-4px)}100%{transform:none}}
 @media (prefers-reduced-motion:reduce){#splash *{animation:none!important}}
 </style>
 </head>
@@ -78,7 +80,10 @@ h2{font-family:var(--px);font-weight:400;font-size:28px;line-height:1.1;margin:0
 <div id="splash" role="status" aria-label="正在加载"><div class="sp-pals"></div><div class="sp-name">咪西咪西</div><div class="sp-hearts" aria-hidden="true"><svg viewBox="0 0 9 8" shape-rendering="crispEdges"><path fill="var(--ink)" d="M1 0h1v1h-1zM2 0h1v1h-1zM6 0h1v1h-1zM7 0h1v1h-1zM0 1h1v1h-1zM3 1h1v1h-1zM5 1h1v1h-1zM8 1h1v1h-1zM0 2h1v1h-1zM4 2h1v1h-1zM8 2h1v1h-1zM0 3h1v1h-1zM8 3h1v1h-1zM1 4h1v1h-1zM7 4h1v1h-1zM2 5h1v1h-1zM6 5h1v1h-1zM3 6h1v1h-1zM5 6h1v1h-1zM4 7h1v1h-1z"/><path fill="currentColor" d="M1 1h1v1h-1zM2 1h1v1h-1zM6 1h1v1h-1zM7 1h1v1h-1zM1 2h1v1h-1zM2 2h1v1h-1zM3 2h1v1h-1zM5 2h1v1h-1zM6 2h1v1h-1zM7 2h1v1h-1zM1 3h1v1h-1zM2 3h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM5 3h1v1h-1zM6 3h1v1h-1zM7 3h1v1h-1zM2 4h1v1h-1zM3 4h1v1h-1zM4 4h1v1h-1zM5 4h1v1h-1zM6 4h1v1h-1zM3 5h1v1h-1zM4 5h1v1h-1zM5 5h1v1h-1zM4 6h1v1h-1z"/><path fill="#fff" d="M2 2h1v1h-1z" class="hl"/></svg><svg viewBox="0 0 9 8" shape-rendering="crispEdges"><path fill="var(--ink)" d="M1 0h1v1h-1zM2 0h1v1h-1zM6 0h1v1h-1zM7 0h1v1h-1zM0 1h1v1h-1zM3 1h1v1h-1zM5 1h1v1h-1zM8 1h1v1h-1zM0 2h1v1h-1zM4 2h1v1h-1zM8 2h1v1h-1zM0 3h1v1h-1zM8 3h1v1h-1zM1 4h1v1h-1zM7 4h1v1h-1zM2 5h1v1h-1zM6 5h1v1h-1zM3 6h1v1h-1zM5 6h1v1h-1zM4 7h1v1h-1z"/><path fill="currentColor" d="M1 1h1v1h-1zM2 1h1v1h-1zM6 1h1v1h-1zM7 1h1v1h-1zM1 2h1v1h-1zM2 2h1v1h-1zM3 2h1v1h-1zM5 2h1v1h-1zM6 2h1v1h-1zM7 2h1v1h-1zM1 3h1v1h-1zM2 3h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM5 3h1v1h-1zM6 3h1v1h-1zM7 3h1v1h-1zM2 4h1v1h-1zM3 4h1v1h-1zM4 4h1v1h-1zM5 4h1v1h-1zM6 4h1v1h-1zM3 5h1v1h-1zM4 5h1v1h-1zM5 5h1v1h-1zM4 6h1v1h-1z"/><path fill="#fff" d="M2 2h1v1h-1z" class="hl"/></svg><svg viewBox="0 0 9 8" shape-rendering="crispEdges"><path fill="var(--ink)" d="M1 0h1v1h-1zM2 0h1v1h-1zM6 0h1v1h-1zM7 0h1v1h-1zM0 1h1v1h-1zM3 1h1v1h-1zM5 1h1v1h-1zM8 1h1v1h-1zM0 2h1v1h-1zM4 2h1v1h-1zM8 2h1v1h-1zM0 3h1v1h-1zM8 3h1v1h-1zM1 4h1v1h-1zM7 4h1v1h-1zM2 5h1v1h-1zM6 5h1v1h-1zM3 6h1v1h-1zM5 6h1v1h-1zM4 7h1v1h-1z"/><path fill="currentColor" d="M1 1h1v1h-1zM2 1h1v1h-1zM6 1h1v1h-1zM7 1h1v1h-1zM1 2h1v1h-1zM2 2h1v1h-1zM3 2h1v1h-1zM5 2h1v1h-1zM6 2h1v1h-1zM7 2h1v1h-1zM1 3h1v1h-1zM2 3h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM5 3h1v1h-1zM6 3h1v1h-1zM7 3h1v1h-1zM2 4h1v1h-1zM3 4h1v1h-1zM4 4h1v1h-1zM5 4h1v1h-1zM6 4h1v1h-1zM3 5h1v1h-1zM4 5h1v1h-1zM5 5h1v1h-1zM4 6h1v1h-1z"/><path fill="#fff" d="M2 2h1v1h-1z" class="hl"/></svg></div><div class="sp-tip">欢迎回家</div></div>
 <script>{const sp=document.getElementById("splash");let w;try{w=localStorage.getItem("hub.winter")}catch(e){}
 if(w===null||w===undefined){const m=new Date().getMonth();w=(m>=10||m<=2)?"1":"0"}sp.classList.toggle("w",w==="1");
-let done=false;window.splashDone=()=>{if(done)return;done=true;sp.classList.add("out");setTimeout(()=>sp.remove(),350)};
+const t0=performance.now();let done=false;
+/* 收起：至少等三颗爱心都亮起来，三颗一起再亮一会儿，然后慢慢淡出 */
+window.splashDone=()=>{if(done)return;done=true;const wait=Math.max(0,950-(performance.now()-t0));
+ setTimeout(()=>{sp.classList.add("full");setTimeout(()=>{sp.classList.add("out");setTimeout(()=>sp.remove(),600)},800)},wait)};
 setTimeout(splashDone,8000);
 addEventListener("DOMContentLoaded",()=>{const l=document.getElementById("login");if(l)new MutationObserver(()=>{if(!l.hidden)splashDone()}).observe(l,{attributes:true,attributeFilter:["hidden"]})})}</script>
 <div class="wall" aria-hidden="true"></div>
