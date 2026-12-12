@@ -2138,8 +2138,49 @@ function mountPets(root, api) {
     else petStart[who] = tick;
     catIdle.until = 0; dogIdle.until = 0;
     const other = who === 'cat' ? 'dog' : 'cat';
-    if (act === 'feed') talk([[who, '谢谢妈妈！好好吃～'], [other, '妈妈偏心～', { eyes: 'meh', mouth: other === 'cat' ? 'pout' : 'flat' }]], true);
-    else talk(who === 'cat' ? [['cat', '呼噜呼噜～']] : [['dog', '再摸摸嘛！']], true);
+    talk(act === 'feed' ? feedLines(who, other) : petLines(who, other), true);
+  }
+  // ---- 喂饭、摸摸时的对话：开头两句固定，后面随机接一段，每次不太一样 ----
+  const one = (arr) => arr[Math.floor(Math.random() * arr.length)];
+  const HAPPY = { eyes: 'happy', mouth: 'smile' }, LOVE_E = { eyes: 'heart', mouth: 'smile' };
+  const MEH = (w) => ({ eyes: 'meh', mouth: w === 'cat' ? 'pout' : 'flat' });
+  const FEED_MORE = {
+    dog: [
+      [['dog', '分你一口嘛～', HAPPY], ['cat', '哼…那我就勉为其难吃一口', LOVE_E]],
+      [['cat', '我也要我也要！'], ['dog', '下一顿就轮到你啦', HAPPY]],
+      [['dog', '嗷呜嗷呜（狼吞虎咽）'], ['cat', '吃相好难看…', MEH('cat')]],
+      [['cat', '给我留点！'], ['dog', '嘿嘿，盘子都舔干净了', HAPPY]],
+      [['dog', '妈妈做的饭世界第一！', LOVE_E]],
+      [],
+    ],
+    cat: [
+      [['cat', '小鱼干最好吃了～', HAPPY], ['dog', '能分我一条吗？', { eyes: 'up' }]],
+      [['dog', '我也饿了…'], ['cat', '等妈妈下次喂你嘛', HAPPY]],
+      [['cat', '吃饱了想睡觉…'], ['dog', '吃完就睡，像小猪一样', HAPPY]],
+      [['dog', '好香啊…（流口水）', { eyes: 'up' }], ['cat', '口水擦一擦啦', MEH('cat')]],
+      [['cat', '最喜欢妈妈了喵～', LOVE_E]],
+      [],
+    ],
+  };
+  function feedLines(who, other) {
+    const p = st()[who], lines = [];
+    if (p.full < 30) lines.push([who, who === 'cat' ? '饿扁了…终于有饭饭了！' : '饿死了饿死了！饭饭来了！']);
+    lines.push([who, '谢谢妈妈！好好吃～'], [other, '妈妈偏心～', MEH(other)]);
+    return lines.concat(one(FEED_MORE[who]));
+  }
+  const PET_SAY = {
+    cat: ['呼噜呼噜～', '下巴也要挠挠～', '妈妈的手好暖～', '喵～最喜欢妈妈了', '再摸一下下就好…', '耳朵后面也要！'],
+    dog: ['再摸摸嘛！', '尾巴停不下来了！', '肚子也要摸摸～', '最喜欢妈妈了汪！', '摸头杀！好幸福～', '妈妈再多摸一会儿嘛'],
+  };
+  const PET_JEALOUS = {
+    cat: [['我也要摸摸！'], ['哼，我才不羡慕呢', MEH('cat')], ['…（偷偷看）', { eyes: 'up' }]],
+    dog: [['我也要！我也要！', { eyes: 'up' }], ['轮到我了吗？', { eyes: 'up' }], ['汪汪！看我看我！', HAPPY]],
+  };
+  function petLines(who, other) {
+    const p = st()[who], lines = [[who, one(PET_SAY[who]), who === 'cat' ? LOVE_E : HAPPY]];
+    if (p.joy >= 85) lines.push([who, '今天被摸了好多次，好幸福～', LOVE_E]);
+    if (Math.random() < 0.55) { const [txt, e] = one(PET_JEALOUS[other]); lines.push([other, txt, e]); }
+    return lines;
   }
   const SLEEP_TALK = { cat: ['喵…小鱼干…', '呼…呼…', '（翻了个身）'], dog: ['汪…骨头…', '再睡五分钟…', '（尾巴动了一下）'] };
   let lastSleepTap = -999;
@@ -2167,7 +2208,7 @@ function mountPets(root, api) {
     popFor = who; renderPop();
     if (who) {
       if (!vis && !dogSofa.phase) happyStart[who] = tick - HAPPY_TICKS + 6;
-      talk([[who, who === 'cat' ? pick([['喵？', 1], ['叫我吗？', 1]]) : pick([['汪！', 1], ['在这儿！', 1]])]], true);
+      talk([[who, who === 'cat' ? one(['喵？', '叫我吗？', '有什么事吗～', '要摸摸吗？']) : one(['汪！', '在这儿！', '是要喂饭吗！', '妈妈来啦！'])]], true);
     }
   });
   popEl.addEventListener('click', (e) => {
