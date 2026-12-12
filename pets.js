@@ -1503,7 +1503,7 @@ function mountPets(root, api) {
   }
   function onArrive() {
     if (vis.kind === 'sofa') { const s = sofaCat(); vis.x = s.x; return; }
-    if (vis.kind === 'sleep' || vis.kind === 'nap') vis.face = true;     // 脸朝小狗
+    vis.face = true;     // 到了就转过来脸朝小狗（小狗在左边）：碰鼻子、蹭蹭、玩、睡觉都是正面对着它
     actLines(vis.kind);
   }
   function updateVisit() {
@@ -2194,6 +2194,7 @@ function mountPets(root, api) {
     weather(w) { weatherOverride = { w, until: Date.now() + 60e3 }; },
     say(lines) { talk(lines, true); },
     tick(n) { for (let i = 0; i < (n || 1); i++) frame(); },
+    debug() { return vis && { kind: vis.kind, phase: vis.phase, face: vis.face }; },
   };
 }
 

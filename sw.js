@@ -1,5 +1,5 @@
 // Cici & Mimi service worker: app shell cached for offline; pages, feed and APIs always try the network first.
-const CACHE = "cm-v12";
+const CACHE = "cm-v13";
 const FONTS = "cm-fonts";   // 字体单独存，换版本也不删
 const SHELL = ["./", "index.html", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
